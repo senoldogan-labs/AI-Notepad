@@ -339,12 +339,36 @@ and no audio leaves the device. Technique from Hex (MIT; anomalyco/hex#1999, ver
   in place when `keyboardInPlaceIsReady` (Full Access, `KeyboardSharedConfig.microphoneAllowed` written by the app,
   an installed dictation locale for the voice language, 40 MB memory headroom); else Gistsmith opens as before.
 - The microphone opens at the tap; audio captured while the analyzer prepares is buffered. If the analyzer or the
-  capture fails before anything was transcribed, the request is handed to Gistsmith without an error shown, and taps go
-  to Gistsmith until the keyboard hides.
+  capture fails before anything was heard, the request is handed to Gistsmith without an error shown, and taps go
+  to Gistsmith until the keyboard hides (`keyboardCaptureLossAction`).
 - No warm session, so no Live Activity and no orange dot between dictations; the system shows the dot only while the
   keyboard listens. The capture ends when the keyboard hides.
 - Not done in place: spoken-language detection across the keyboard's languages (the voice language or the layout's
   language is used).
 - Risk: App Review may read the WebKit capture as working around the extension sandbox (2.5.1). If rejected, the route
   falls back to the app (ship with in-place off); the rest of the keyboard is unchanged.
+
+## Dictation never loses words (2026-11-27)
+
+- Interruption or capture failure mid-dictation (a call, Siri, another app's audio; the web view's capture page
+  reports a muted or ended track or an interrupted/suspended audio context, a capture error, the web content process
+  ending, audio the analyzer rejects): the capture stops and the dictation finishes with the audio already captured,
+  as if Done was tapped; the bar says "Microphone interrupted; inserted what was heard." A transcriber that cannot
+  finalize keeps the live text (`keyboardKeptDictationText`). The keyboard extension never owns an audio session (WebKit's
+  media process records), so `AVAudioSession.interruptionNotification` does not reach it; the page's own events do.
+  Gistsmith's session (`PhoneKeyboardHost`) finishes a running dictation the same way when its microphone is
+  interrupted or its stream ends, instead of waiting through the interruption (no heartbeat meanwhile, so the keyboard
+  would drop the words), and keeps that text in the App Group for Paste.
+- Keyboard hidden mid-dictation (lock, app switch, the field losing focus): the in-place capture closes as before, the
+  words heard so far become the dictation "Paste dictation" offers, and the finished transcript replaces them if the
+  transcriber gets there in the background. Nothing is put into a field by itself.
+- Persistence: iOS makes a new keyboard controller for almost every appearance, so the offered dictation
+  (`KeyboardHeardDictation`) goes to `kept-dictation.json` in the App Group while the keyboard is hidden (complete file
+  protection, no backup; Full Access only) and back into memory when it appears, which deletes the file. Gistsmith
+  deletes an expired one at launch and every one on sign-out. The offer still lasts `keyboardPasteDictationWindow`.
+- Keep talking across a Send: with live typing in a chat field, the same field emptied with the words in it means the
+  message went (`keyboardLiveTypingChange` → `.sent`). The dictation goes on; what it shows and inserts leaves out the
+  transcript as it was at the send (`keyboardTextAfterSent`, which skips as many words when the transcriber revised
+  them). The polished style's clean-up covers the whole transcript, so a continued message goes in rule-formatted.
+  Another field or a cursor moved within the field still stops the dictation.
 

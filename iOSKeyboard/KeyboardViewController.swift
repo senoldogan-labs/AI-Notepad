@@ -113,15 +113,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
     /// A key tapped in the dictation panel: done once the dictation's text is in (or it ended without text).
     private var pendingDictationKey: (key: KeyboardDictationKey, requestID: UUID)?
     /// Live typing: the dictation shown in its own field (`documentID`) as marked text while Gistsmith listens; `prefix`
-    /// is the space decided before the first words were marked, `shown` the marked text now in the field.
-    private var liveTyping: (requestID: UUID, documentID: UUID, prefix: String, shown: String)?
+    /// is the space decided before the first words were marked, `shown` the marked text now in the field and `heard` the
+    /// dictation's whole transcript it was made from (with any words already sent).
+    private var liveTyping: (requestID: UUID, documentID: UUID, prefix: String, shown: String, heard: String)?
+    /// Live typing whose message was sent (the field emptied with the words in it): the dictation goes on into the same
+    /// field, and `sent` (the transcript at the send) is left out of what it shows and inserts (`keyboardMicStateAfterSent`).
+    private var sentDictation: (requestID: UUID, documentID: UUID, sent: String)?
+    /// The in-place dictation whose microphone was interrupted or failed: it finished with what was heard, and the bar
+    /// says so when its text goes in.
+    private var captureLostRequestID: UUID?
     /// Eklenen son dikte: aynı metin ikinci kez eklenmez.
     private var insertedRequestID: UUID?
     /// The finished dictation being translated ("Söylediğimi çevir"), or whose translation failed (`model.translation`
     /// says which): its text goes in once translated, or untranslated only when the user asks.
     private var translation: (requestID: UUID, task: Task<Void, Never>)?
-    /// The last finished dictation the keyboard saw, in memory only: offered with "Paste dictation" when it did not go in
-    /// (`keyboardPastableDictation`).
+    /// The last dictation the keyboard saw finish, or still running when it hid: offered with "Paste dictation" when it did
+    /// not go in (`keyboardPastableDictation`). In the App Group only while the keyboard is hidden (`storeKeptDictation`).
     private var heardDictation: KeyboardHeardDictation?
     /// The field the dictation behind "Dictation added · Undo" went into: Undo acts only there.
     private var insertedDictationDocumentID: UUID?
@@ -189,6 +196,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             DispatchQueue.main.async {
                 self?.refreshMicState()
             }
+        }
+        inPlace.onCaptureLost = { [weak self] (requestID: UUID) in
+            self?.captureLostRequestID = requestID
         }
         model.recentEmoji = defaults.stringArray(forKey: KeyboardLocalKey.recentEmoji) ?? []
         model.skinTone = KeyboardSkinTone(rawValue: defaults.string(forKey: KeyboardLocalKey.skinTone) ?? "") ?? .none
@@ -311,6 +321,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         installHosts()
         connectBridge()
+        restoreKeptDictation()
         rejectedWords = [:]
         lastCorrection = nil
         checkerDictionaries = UITextChecker.availableLanguages
@@ -357,8 +368,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         ticker?.invalidate()
         ticker = nil
         model.panel = .none
-        // The microphone closes with the keyboard; an unfinished in-place dictation is dropped.
+        // The microphone closes with the keyboard. An unfinished in-place dictation is kept for "Paste dictation" (never
+        // put into a field by itself), as is a finished one that did not go in.
+        keepUnfinishedDictation()
         inPlace.tearDown()
+        sentDictation = nil
+        captureLostRequestID = nil
+        storeKeptDictation()
         inPlaceUnavailable = false
         awaitsInPlaceModels = false
         pendingDictationKey = nil
@@ -388,13 +404,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         super.textDidChange(textInput)
         // Another field while live typing: the field that was left already kept the words heard so far (UIKit commits
         // marked text when focus moves) and this proxy cannot reach it. The dictation stops there, so the rest is not
-        // offered again in the new field.
-        if let live = liveTyping, currentDocumentID() != live.documentID {
-            liveTyping = nil
-            model.isLiveTyping = false
-            pendingDictationKey = nil
-            send(action: .cancel)
-            refreshMicState()
+        // offered again in the new field. The same field emptied with the words in it: the message was sent, and the
+        // dictation goes on into a fresh one.
+        switch liveTypingChange() {
+        case .sent:
+            continueAfterSend()
+        case .leftField:
+            stopLiveTyping()
+        case .inPlace, .moved, nil:
+            break
+        }
+        if liveTyping == nil, let sent = sentDictation, currentDocumentID() != sent.documentID {
+            stopLiveTyping()
         }
         // Undo belongs to the field the dictation went into.
         if model.insertedDictation != nil, currentDocumentID() != insertedDictationDocumentID {
@@ -409,13 +430,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
     override func selectionDidChange(_ textInput: (any UITextInput)?) {
         super.selectionDidChange(textInput)
         // The user tapped elsewhere in the field while live typing: the host kept the words heard so far where they were,
-        // so the dictation stops instead of writing them again at the new place.
-        if let live = liveTyping, !keyboardLiveTypingIsInPlace(contextBefore: textDocumentProxy.documentContextBeforeInput ?? "", shown: live.shown) {
-            liveTyping = nil
-            model.isLiveTyping = false
-            pendingDictationKey = nil
-            send(action: .cancel)
-            refreshMicState()
+        // so the dictation stops instead of writing them again at the new place. An emptied field is a sent message: the
+        // dictation goes on.
+        switch liveTypingChange() {
+        case .sent:
+            continueAfterSend()
+        case .moved, .leftField:
+            stopLiveTyping()
+        case .inPlace, nil:
+            break
         }
         lastCorrection = nil
         scheduleSuggestions()
@@ -564,6 +587,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             return
         }
         status = readShared(KeyboardDictationStatus.self, file: .status, bridge: bridge)
+        // Gistsmith may have kept a dictation that a microphone interruption cut short.
+        restoreKeptDictation()
         refreshMicState()
     }
 
@@ -877,10 +902,32 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         return proxy.value(forKey: "documentIdentifier") as? UUID
     }
 
-    private func refreshMicState() {
+    /// The dictation state as the keyboard shows it. After a sent message only the words said since count
+    /// (`keyboardMicStateAfterSent`); a sent dictation that finished with nothing new ends here, so neither its text nor
+    /// the words already sent come back.
+    private func currentMicState() -> KeyboardMicState {
+        if let sent = sentDictation, sent.requestID != dictationStatus?.dictation?.requestID {
+            sentDictation = nil
+        }
         let state: KeyboardMicState = keyboardMicState(
             hasFullAccess: hasFullAccess, status: dictationStatus, lastCommand: dictationCommand, documentID: currentDocumentID(), now: Date()
         )
+        guard let sent = sentDictation else {
+            return state
+        }
+        let shown: KeyboardMicState = keyboardMicStateAfterSent(state, sent: sent.sent)
+        guard case .finished(let text, _) = shown, text.isEmpty else {
+            return shown
+        }
+        sentDictation = nil
+        acknowledge(requestID: sent.requestID)
+        return keyboardMicState(
+            hasFullAccess: hasFullAccess, status: dictationStatus, lastCommand: dictationCommand, documentID: currentDocumentID(), now: Date()
+        )
+    }
+
+    private func refreshMicState() {
+        let state: KeyboardMicState = currentMicState()
         if model.micState != state {
             model.micState = state
         }
@@ -1889,11 +1936,44 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             leadingSpace: keyboardDictationLeadingSpace(contextBefore: textDocumentProxy.documentContextBeforeInput ?? ""), text: text
         )
         let shown: String = prefix + text
-        guard liveTyping?.shown != shown else {
+        if liveTyping?.shown != shown {
+            textDocumentProxy.setMarkedText(shown, selectedRange: NSRange(location: (shown as NSString).length, length: 0))
+        }
+        liveTyping = (requestID: requestID, documentID: documentID, prefix: prefix, shown: shown, heard: dictation?.partialText ?? "")
+    }
+
+    /// How the host's last change relates to the live-typed words (`keyboardLiveTypingChange`); nil without live typing.
+    private func liveTypingChange() -> KeyboardLiveTypingChange? {
+        guard let live = liveTyping else {
+            return nil
+        }
+        return keyboardLiveTypingChange(
+            sameField: currentDocumentID() == live.documentID, contextBefore: textDocumentProxy.documentContextBeforeInput ?? "",
+            contextAfter: textDocumentProxy.documentContextAfterInput ?? "", shown: live.shown
+        )
+    }
+
+    /// The field left or the cursor moved while live typing: the host keeps the words heard so far where they were, and
+    /// the dictation stops.
+    private func stopLiveTyping() {
+        liveTyping = nil
+        sentDictation = nil
+        model.isLiveTyping = false
+        pendingDictationKey = nil
+        send(action: .cancel)
+        refreshMicState()
+    }
+
+    /// The message with the live-typed words was sent (the field emptied): the words went with it, and the dictation goes
+    /// on into the same, now empty field with only what is said from here.
+    private func continueAfterSend() {
+        guard let live = liveTyping else {
             return
         }
-        textDocumentProxy.setMarkedText(shown, selectedRange: NSRange(location: (shown as NSString).length, length: 0))
-        liveTyping = (requestID: requestID, documentID: documentID, prefix: prefix, shown: shown)
+        keyboardLogger.info("Live-typed message sent; dictation continues into a new message")
+        sentDictation = (requestID: live.requestID, documentID: live.documentID, sent: live.heard)
+        liveTyping = nil
+        refreshMicState()
     }
 
     /// Takes the marked words out of the field (cancelled, failed, or the field changed).
@@ -1912,7 +1992,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
     /// Replaces the marked words with the finished (formatted, perhaps translated) text and leaves it in the field, then
     /// clears the result like `insertDictation`.
     private func commitLiveTyping(formatted text: String, requestID: UUID) {
-        announceFailedPolish()
+        announceDictationNote(requestID: requestID)
         // The text before the marked words, which the finished text follows.
         let shown: String = liveTyping?.shown ?? ""
         let context: String = textDocumentProxy.documentContextBeforeInput ?? ""
@@ -1932,9 +2012,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
 
     /// The dictation as the user's dictation options write it (spoken marks, lists, fillers, final period, lowercase), or
     /// its polished text, with the user's vocabulary spelled as listed (`keyboardVocabularyApplied`).
+    /// After a sent message the clean-up's text is not used: it covers the words already sent too.
     private func formattedDictation(_ text: String) -> String {
+        let polish: KeyboardPolishState? = sentDictation == nil ? dictationStatus?.dictation?.polish : nil
         let written: String = keyboardDictationFinalText(
-            text: text, polish: dictationStatus?.dictation?.polish, languageCode: dictationLanguageCode(), options: dictationOptions()
+            text: text, polish: polish, languageCode: dictationLanguageCode(), options: dictationOptions()
         )
         let code: String = dictationLanguageCode()
         return keyboardVocabularyApplied(
@@ -1943,9 +2025,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         )
     }
 
-    /// The polished style's clean-up failed: the rule-formatted text went in, and the bar says so for a moment.
-    private func announceFailedPolish() {
-        if case .failed = dictationStatus?.dictation?.polish {
+    /// Why the dictation going in may not be what the user expects, for a moment in the bar: its microphone was
+    /// interrupted (it ended with what was heard), or the polished style's clean-up failed (the rule-formatted text went in).
+    private func announceDictationNote(requestID: UUID) {
+        if captureLostRequestID == requestID {
+            captureLostRequestID = nil
+            showDictationNote(String(localized: "Mikrofon kesildi; duyulanlar eklendi."))
+        } else if case .failed = dictationStatus?.dictation?.polish, sentDictation == nil {
             showDictationNote(String(localized: "Düzenlenemedi; söylendiği gibi eklendi."))
         }
     }
@@ -2142,7 +2228,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
 
     private func insertDictation(formatted: String, requestID: UUID) {
         insertedRequestID = requestID
-        announceFailedPolish()
+        announceDictationNote(requestID: requestID)
         let before: String = textDocumentProxy.documentContextBeforeInput ?? ""
         let insertion: String = keyboardDictationInsertion(text: casedDictation(formatted, contextBefore: before), contextBefore: before)
         insert(insertion)
@@ -2205,6 +2291,80 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         afterEdit()
     }
 
+    /// The keyboard hides mid-dictation (the phone locked, the app switched, the field lost focus): the in-place
+    /// dictation's words heard so far become the dictation "Paste dictation" offers, and its finished text replaces them
+    /// if the transcriber still gets there. After a sent message only the words said since count.
+    private func keepUnfinishedDictation() {
+        let sent: String = sentDictation.map(\.sent) ?? ""
+        let bridge: KeyboardBridge? = bridge
+        let kept: (requestID: UUID, heard: String)? = inPlace.keepOnHide { [weak self] (requestID: UUID, text: String) in
+            let finished: KeyboardHeardDictation = KeyboardHeardDictation(
+                requestID: requestID, text: keyboardTextAfterSent(heard: text, sent: sent), heardAt: Date()
+            )
+            if let self {
+                self.keptDictationFinished(finished)
+            } else if let bridge {
+                writeKeptDictationFinished(finished, bridge: bridge)
+            }
+        }
+        guard let kept else {
+            return
+        }
+        keyboardLogger.info("Keyboard hid mid-dictation; the words heard so far are kept for Paste")
+        // Recorded even with no words yet, so the finished text can still take its place.
+        heardDictation = KeyboardHeardDictation(requestID: kept.requestID, text: keyboardTextAfterSent(heard: kept.heard, sent: sent), heardAt: Date())
+    }
+
+    /// The finished text of a dictation kept when the keyboard hid: it replaces the words kept for it (in memory, and in
+    /// the App Group while the keyboard is hidden), unless they were pasted or a newer dictation took their place.
+    private func keptDictationFinished(_ finished: KeyboardHeardDictation) {
+        guard let replaced = keyboardHeardDictationFinishing(existing: heardDictation, finished: finished) else {
+            return
+        }
+        heardDictation = KeyboardHeardDictation(requestID: replaced.requestID, text: replaced.text, heardAt: heardDictation?.heardAt ?? replaced.heardAt)
+        if view.window == nil {
+            storeKeptDictation()
+        } else {
+            refreshPastableDictation()
+        }
+    }
+
+    /// The keyboard is hidden: the dictation "Paste dictation" offers goes to the App Group (iOS makes a new keyboard
+    /// controller for almost every appearance, so memory does not outlive it); nothing to offer removes the file. Needs
+    /// Full Access; the file is read back and deleted when the keyboard appears.
+    private func storeKeptDictation() {
+        guard let bridge else {
+            return
+        }
+        let stored: KeyboardHeardDictation? = readShared(KeyboardHeardDictation.self, file: .keptDictation, bridge: bridge)
+        let kept: KeyboardHeardDictation? = keyboardRestoredHeardDictation(current: heardDictation, stored: stored, insertedRequestID: insertedRequestID, now: Date())
+        do {
+            // A record without words yet is written too: the finished text may still take its place.
+            if let kept {
+                try bridge.write(kept, file: .keptDictation)
+            } else {
+                try bridge.remove(file: .keptDictation)
+            }
+        } catch {
+            keyboardLogger.error("Keyboard kept dictation write failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// The dictation kept while the keyboard was hidden (by this keyboard, or by Gistsmith after an interruption) comes
+    /// back into memory for "Paste dictation", and its file is deleted: dictation text stays on disk only while needed.
+    private func restoreKeptDictation() {
+        guard let bridge, let stored = readShared(KeyboardHeardDictation.self, file: .keptDictation, bridge: bridge) else {
+            return
+        }
+        do {
+            try bridge.remove(file: .keptDictation)
+        } catch {
+            keyboardLogger.error("Keyboard kept dictation delete failed: \(String(describing: error), privacy: .public)")
+        }
+        heardDictation = keyboardRestoredHeardDictation(current: heardDictation, stored: stored, insertedRequestID: insertedRequestID, now: Date())
+        refreshPastableDictation()
+    }
+
     /// Shows or hides "Paste dictation" for the last finished dictation that did not go in.
     private func refreshPastableDictation() {
         let pastable: String? = keyboardPastableDictation(heard: heardDictation, insertedRequestID: insertedRequestID, now: Date())
@@ -2240,6 +2400,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             responder = current.next
         }
         return false
+    }
+}
+
+/// The finished text of a dictation kept when the keyboard hid, after its controller is gone: it replaces the words kept
+/// in the App Group for that dictation only (`keyboardHeardDictationFinishing`); a file already read back by a newer
+/// keyboard, or holding another dictation, is left alone.
+private func writeKeptDictationFinished(_ finished: KeyboardHeardDictation, bridge: KeyboardBridge) {
+    do {
+        let stored: KeyboardHeardDictation? = try bridge.read(KeyboardHeardDictation.self, file: .keptDictation)
+        guard let stored, keyboardHeardDictationFinishing(existing: stored, finished: finished) != nil, !finished.text.isEmpty else {
+            return
+        }
+        try bridge.write(KeyboardHeardDictation(requestID: stored.requestID, text: finished.text, heardAt: stored.heardAt), file: .keptDictation)
+    } catch {
+        keyboardLogger.error("Keyboard kept dictation update failed: \(String(describing: error), privacy: .public)")
     }
 }
 

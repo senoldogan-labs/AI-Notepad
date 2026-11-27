@@ -250526,6 +250526,76 @@
           }
         }
       }
+    },
+    "Mikrofon kesildi; duyulanlar eklendi.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon unterbrochen; Gehörtes eingefügt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone interrupted; inserted what was heard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono interrumpido; se insertó lo que se oyó."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofoni keskeytyi; kuultu lisättiin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro interrompu ; ce qui a été entendu a été inséré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfono interrotto; inserito ciò che è stato sentito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが中断されたため、聞き取れた分を入力しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크가 중단되어 들린 내용까지 입력했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfoon onderbroken; wat gehoord was is ingevoegd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfone interrompido; o que foi ouvido foi inserido."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风被中断；已输入听到的内容。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

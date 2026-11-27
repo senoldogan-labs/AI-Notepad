@@ -166,8 +166,10 @@ public let keyboardPasteDictationWindow: TimeInterval = 300
 /// How long "Dictation added · Undo" stays on the keyboard after a dictation went in.
 public let keyboardDictationUndoWindow: TimeInterval = 30
 
-/// A finished dictation the keyboard saw (kept in memory only, never on disk).
-public struct KeyboardHeardDictation: Sendable, Hashable {
+/// A dictation the keyboard saw that may still need pasting: finished, or still running when the keyboard hid (the words
+/// heard by then). In memory while the keyboard is shown; in the App Group (`KeyboardSharedFile.keptDictation`) only
+/// while it is hidden, or when Gistsmith finished a dictation that a microphone interruption cut short.
+public struct KeyboardHeardDictation: Sendable, Hashable, Codable {
     public let requestID: UUID
     public let text: String
     public let heardAt: Date
