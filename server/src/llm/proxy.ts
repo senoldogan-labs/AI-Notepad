@@ -33,6 +33,7 @@ import {
 } from "../reservations";
 import { recordMeetingFailure, recordOpsEvents } from "../opsEvents";
 import { llmCostMicroUsd, llmUsageCostMicroUsd } from "../usage";
+import { withAskScope } from "./askScope";
 import { type LLMPurpose, liveLLMPurposes, purposeUsageStatement } from "./purpose";
 import { type ScreenImageUsage, screenImageUsage } from "./images";
 import { type LLMRequest, clampMaxTokens, estimateInputTokens, requestImages, requestTextBytes, upstreamParams } from "./request";
@@ -448,7 +449,9 @@ async function openStream(
  * yanıt bitince gerçek kullanım yazılır; üst çağrı başarısızsa tahmini girdi maliyeti harcamaya sayılır; akış kesilirse
  * ayrılan miktar harcanmış sayılır. Worker kesinleştiremeden durursa ayırmanın süresi dolar (bkz. `reservations.ts`).
  */
-export async function proxyLLM(db: D1Database, context: RequestContext, config: Config, scope: LLMScope, request: LLMRequest): Promise<Response> {
+export async function proxyLLM(db: D1Database, context: RequestContext, config: Config, scope: LLMScope, received: LLMRequest): Promise<Response> {
+  // Ask answers only about the user's meetings, whatever the app version (`askScope.ts`).
+  const request: LLMRequest = withAskScope(received, scope.purpose);
   // The body of an image-carrying purpose is read with a larger limit (`llmBodyLimitBytes`); its text is not.
   const textBytes: number = requestTextBytes(request);
   if (textBytes > config.llm.maxRequestBytes) {
