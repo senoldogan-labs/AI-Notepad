@@ -29,6 +29,9 @@ final class KeyboardInPlaceDictation {
     var onUnavailable: (UUID) -> Void = { (_: UUID) -> Void in }
     /// The loudness (0…1) of each captured chunk while listening, for the voice field.
     var onLevel: (Double) -> Void = { (_: Double) -> Void in }
+    /// The microphone was interrupted (a call, Siri, another app's audio) or the capture failed mid-dictation: the
+    /// dictation finishes with what was heard instead of failing (the request id), so the keyboard can say why it ended.
+    var onCaptureLost: (UUID) -> Void = { (_: UUID) -> Void in }
     private var capture: KeyboardWebMicrophone?
     private var transcriber: (any KeyboardInPlaceTranscribing)?
     private var attempt: UUID?
@@ -43,6 +46,8 @@ final class KeyboardInPlaceDictation {
     private var polish: (@MainActor (String) async -> KeyboardPolishState)?
     /// The running clean-up: cancelled with the dictation, so the model stops too.
     private var polishTask: Task<Void, Never>?
+    /// The transcriber's finish once it began: a keyboard that hides meanwhile takes it over (`keepOnHide`).
+    private var finalTranscript: Task<KeyboardInPlaceTranscript, any Error>?
     /// The dictation language and options, for the rule formatting before the clean-up. With two-language dictation
     /// the language is the one that carries most of the speech once the transcript is final (the formatting language).
     private(set) var languageCode: String = ""
@@ -147,10 +152,16 @@ final class KeyboardInPlaceDictation {
                 self.transcriber = transcriber
                 let buffered: [(samples: [Float], sampleRate: Double)] = self.pending
                 self.pending = []
-                for chunk in buffered {
-                    try transcriber.append(samples: chunk.samples, sampleRate: chunk.sampleRate)
+                do {
+                    for chunk in buffered {
+                        try transcriber.append(samples: chunk.samples, sampleRate: chunk.sampleRate)
+                    }
+                } catch {
+                    // What was appended before the error is still transcribed (nothing more happens when already finishing).
+                    self.captureLost(attempt: attempt, reason: "buffered audio rejected: \(String(describing: error))")
                 }
                 if self.finishWhenReady {
+                    self.finishWhenReady = false
                     self.finishTranscription(transcriber: transcriber, attempt: attempt)
                 }
             } catch {
@@ -190,16 +201,99 @@ final class KeyboardInPlaceDictation {
     }
 
     private func finishTranscription(transcriber: any KeyboardInPlaceTranscribing, attempt: UUID) {
+        let transcript: Task<KeyboardInPlaceTranscript, any Error> = Task {
+            try await transcriber.finish()
+        }
+        finalTranscript = transcript
         Task { [weak self] in
             do {
-                let transcript: KeyboardInPlaceTranscript = try await transcriber.finish()
-                self?.complete(attempt: attempt, transcript: transcript)
+                let value: KeyboardInPlaceTranscript = try await transcript.value
+                self?.complete(attempt: attempt, transcript: value)
             } catch is CancellationError {
                 return
             } catch {
-                self?.fail(attempt: attempt, failure: .failed, reason: String(describing: error))
+                self?.finalizeFailed(attempt: attempt, reason: String(describing: error))
             }
         }
+    }
+
+    /// The transcriber could not finish: the words already shown are the dictation's text (`keyboardKeptDictationText`);
+    /// only a dictation that showed none fails.
+    private func finalizeFailed(attempt: UUID, reason: String) {
+        guard self.attempt == attempt, let current = dictation else {
+            return
+        }
+        guard let kept = keyboardKeptDictationText(finalText: nil, partialText: current.partialText) else {
+            fail(attempt: attempt, failure: .failed, reason: reason)
+            return
+        }
+        inPlaceLogger.error("In-place transcript could not be finalized; keeping the live text, reason: \(reason, privacy: .public)")
+        complete(attempt: attempt, transcript: KeyboardInPlaceTranscript(text: kept, languageCode: nil))
+    }
+
+    /// The microphone was interrupted or the capture failed after the start: the dictation finishes with what was heard
+    /// (`keyboardCaptureLossAction`); with nothing heard and no analyzer yet, Gistsmith takes the request over.
+    private func captureLost(attempt: UUID, reason: String) {
+        guard self.attempt == attempt, let current = dictation, current.phase == .listening || current.phase == .preparing else {
+            return
+        }
+        let action: KeyboardCaptureLossAction = keyboardCaptureLossAction(
+            transcriberIsReady: transcriber != nil, capturedSeconds: capturedSeconds, minimumSeconds: keyboardInPlaceMinimumSeconds
+        )
+        switch action {
+        case .finishHeard:
+            inPlaceLogger.notice(
+                "In-place capture lost; finishing with what was heard, reason: \(reason, privacy: .public), seconds: \(self.capturedSeconds, privacy: .public)"
+            )
+            onCaptureLost(current.requestID)
+            finish()
+        case .handOver:
+            unavailable(attempt: attempt, reason: reason)
+        }
+    }
+
+    /// The keyboard hides while the dictation runs: the microphone closes at once and the words shown so far are
+    /// returned (empty when none yet); the rest of the audio is transcribed in the background and `onFinished` gets the
+    /// whole text (normalised as it would be inserted) unless that fails. Nothing goes into a field here: the keyboard
+    /// offers the text with "Paste dictation". Nil when no dictation runs.
+    func keepOnHide(onFinished: @escaping @MainActor (UUID, String) -> Void) -> (requestID: UUID, heard: String)? {
+        guard let current = dictation, isActive else {
+            return nil
+        }
+        let heard: String = current.partialText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let captured: Double = capturedSeconds
+        capture?.stop()
+        // A polishing dictation's live text is already its whole transcript; otherwise the finish is taken over or begun.
+        let transcript: Task<KeyboardInPlaceTranscript, any Error>?
+        if current.polish == .polishing {
+            transcript = nil
+        } else if let finalTranscript {
+            transcript = finalTranscript
+        } else if let transcriber {
+            transcript = Task {
+                try await transcriber.finish()
+            }
+        } else {
+            transcript = nil
+        }
+        // Detached from the dictation first, so `cancel` does not stop them.
+        finalTranscript = nil
+        transcriber = nil
+        cancel()
+        if let transcript {
+            let requestID: UUID = current.requestID
+            Task {
+                do {
+                    let value: KeyboardInPlaceTranscript = try await transcript.value
+                    if let text = keyboardInPlaceText(raw: value.text, capturedSeconds: captured, minimumSeconds: keyboardInPlaceMinimumSeconds) {
+                        onFinished(requestID, text)
+                    }
+                } catch {
+                    inPlaceLogger.error("A hidden keyboard's dictation could not be finalized; its live text stays, reason: \(String(describing: error), privacy: .public)")
+                }
+            }
+        }
+        return (current.requestID, heard)
     }
 
     /// Drops the dictation (cancelled, inserted, or the keyboard went away); nothing is inserted.
@@ -210,6 +304,8 @@ final class KeyboardInPlaceDictation {
         polish = nil
         polishTask?.cancel()
         polishTask = nil
+        finalTranscript?.cancel()
+        finalTranscript = nil
         transcriber?.cancel()
         transcriber = nil
         capture?.stop()
@@ -250,19 +346,19 @@ final class KeyboardInPlaceDictation {
             do {
                 try transcriber.append(samples: samples, sampleRate: sampleRate)
             } catch {
-                fail(attempt: attempt, failure: .failed, reason: String(describing: error))
+                captureLost(attempt: attempt, reason: "audio rejected: \(String(describing: error))")
             }
         case .failed(let message):
-            // E.g. NotAllowedError: Gistsmith's microphone permission was taken back since the app last said so.
-            if transcriber == nil {
-                unavailable(attempt: attempt, reason: message)
-            } else {
-                fail(attempt: attempt, failure: .failed, reason: message)
-            }
+            // E.g. NotAllowedError: Gistsmith's microphone permission was taken back since the app last said so. With
+            // nothing heard Gistsmith takes over; after that the dictation keeps what it heard.
+            captureLost(attempt: attempt, reason: message)
+        case .interrupted(let reason):
+            // A call, Siri or another app's audio took the microphone (WebKit mutes or ends the capture).
+            captureLost(attempt: attempt, reason: reason)
         case .processTerminated:
             capture?.tearDown()
             capture = nil
-            fail(attempt: attempt, failure: .failed, reason: "web content process terminated")
+            captureLost(attempt: attempt, reason: "web content process terminated")
         }
     }
 
@@ -333,7 +429,7 @@ final class KeyboardInPlaceDictation {
     private func unavailable(attempt: UUID, reason: String) {
         // Nothing was transcribed yet (the analyzer never came up, or the capture failed before it did).
         guard self.attempt == attempt, let current = dictation, transcriber == nil else {
-            fail(attempt: attempt, failure: .failed, reason: reason)
+            captureLost(attempt: attempt, reason: reason)
             return
         }
         inPlaceLogger.error("In-place dictation unavailable, handing over to Gistsmith, reason: \(reason, privacy: .public)")
@@ -608,6 +704,9 @@ final class KeyboardWebMicrophone: NSObject, WKNavigationDelegate, WKUIDelegate,
         case started(sampleRate: Double)
         case samples([Float], sampleRate: Double)
         case failed(String)
+        /// The capture stopped by itself: its track was muted or ended, or its audio context was interrupted or
+        /// suspended (a call, Siri, another app's audio).
+        case interrupted(String)
         case processTerminated
     }
 
@@ -695,18 +794,23 @@ final class KeyboardWebMicrophone: NSObject, WKNavigationDelegate, WKUIDelegate,
             onEvent(.samples(keyboardPCMSamples(int16LittleEndian: data), sampleRate: sampleRate))
         case "error":
             onEvent(.failed((body["message"] as? String) ?? "unknown"))
+        case "interrupted":
+            onEvent(.interrupted((body["reason"] as? String) ?? "unknown"))
         default:
             break
         }
     }
 
     /// Mono, no echo cancellation or gain control (dictation wants the voice as spoken); 4096-frame chunks (~85 ms at
-    /// 48 kHz). A stop while the start still waits for the microphone releases what that start opens.
+    /// 48 kHz). A stop while the start still waits for the microphone releases what that start opens. An interruption
+    /// while running (the track muted or ended, the audio context interrupted or suspended) is posted once; the keyboard
+    /// then stops the capture and finishes with what was heard.
     private static let page: String = """
     <!doctype html><meta charset="utf-8"><script>
     let ctx = null, stream = null, source = null, node = null, running = false, generation = 0;
     const post = (m) => webkit.messageHandlers.gistsmith.postMessage(m);
     const release = (s, c) => { if (s) s.getTracks().forEach((t) => t.stop()); if (c) c.close().catch(() => {}); };
+    const interrupted = (reason) => { if (!running) return; running = false; post({ type: "interrupted", reason }); };
     async function gistsmithStart() {
       if (running) return;
       running = true;
@@ -720,6 +824,11 @@ final class KeyboardWebMicrophone: NSObject, WKNavigationDelegate, WKUIDelegate,
         await c.resume();
         if (stale()) return release(s, c);
         stream = s; ctx = c;
+        s.getAudioTracks().forEach((t) => {
+          t.onended = () => interrupted("track ended");
+          t.onmute = () => interrupted("track muted");
+        });
+        c.onstatechange = () => { if (c.state === "interrupted" || c.state === "suspended") interrupted("audio context " + c.state); };
         source = ctx.createMediaStreamSource(stream);
         node = ctx.createScriptProcessor(4096, 1, 1);
         node.onaudioprocess = (event) => {

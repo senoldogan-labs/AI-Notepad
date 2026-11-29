@@ -407,7 +407,13 @@ const linkTermsUrl: string = "https://link.com/terms#sold-through-link-terms";
         audio is never sent anywhere or saved,
         and the finished text is deleted from the shared folder as soon as the keyboard inserts or dismisses it, or when
         the microphone turns off, whichever comes first (if Gistsmith was force-quit or stopped by iOS instead, the next
-        time the keyboard or Gistsmith opens). After a dictation through Gistsmith the
+        time the keyboard or Gistsmith opens). Separately, a dictation that didn't go into a field (you dismissed it, the
+        keyboard hid in the middle of it because the iPhone locked or you switched apps, or the microphone was interrupted)
+        stays available to “Paste dictation” for 5 minutes after it was heard. While the keyboard is hidden in those 5
+        minutes, its text is kept in that shared folder, protected while the iPhone is locked and left out of backups; the
+        keyboard takes it back when it appears. It is gone once you paste it or the 5 minutes are over (the file itself is
+        deleted the next time the keyboard or Gistsmith opens; signing out deletes it too). After a
+        dictation through Gistsmith the
         microphone stays ready for the time you choose (1, 5, 15, 30 or 60 minutes, 15 by default; iOS shows the orange microphone indicator) and
         sound in between is discarded; it turns off when the time is up, when you end it (in the Dynamic Island, on the Lock
         Screen or in Settings), when a recording starts or when another app holds the microphone for more than a minute. If you turn on “Meeting notes in the keyboard”, Gistsmith copies the titles, summaries and tasks of

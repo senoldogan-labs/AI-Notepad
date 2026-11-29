@@ -23,6 +23,9 @@ public enum KeyboardSharedFile: String, Sendable, CaseIterable {
     case voiceLevel = "voice-level.json"
     /// Keyboard → app: the words the keyboard learned (`KeyboardLearnedWords`; Full Access only, never leaves the iPhone).
     case learnedWords = "learned-words.json"
+    /// Both ways: a dictation that did not go in, kept for "Paste dictation" (`KeyboardHeardDictation`) while the keyboard
+    /// is hidden; the keyboard takes it back into memory and deletes the file when it appears.
+    case keptDictation = "kept-dictation.json"
 }
 
 /// Dosya değişince karşı tarafa giden Darwin bildirimleri (yük taşımaz; okuyan dosyayı okur).

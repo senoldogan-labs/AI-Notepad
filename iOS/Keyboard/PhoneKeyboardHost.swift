@@ -145,6 +145,9 @@ final class PhoneKeyboardHost {
     /// Since when the microphone is interrupted (another app's audio, Siri, a call): the heartbeat stops so the keyboard
     /// does not dictate into a dead microphone, and the session ends only if the interruption lasts.
     @ObservationIgnored private var interruptedSince: Date?
+    /// The dictation an interruption finished early: its text is also kept for the keyboard's "Paste dictation"
+    /// (`KeyboardSharedFile.keptDictation`), since the session may end before the keyboard comes back for it.
+    @ObservationIgnored private var interruptedRequestID: UUID?
     @ObservationIgnored private var reportObserver: KeyboardSignalObserver?
     /// Unlock: the status written while the iPhone was locked failed (complete file protection), so it is written again.
     /// A session that ended while locked then leaves no text in the shared folder.
@@ -191,6 +194,7 @@ final class PhoneKeyboardHost {
         // silinir.
         clearAcknowledgedResult()
         clearOrphanedText()
+        clearExpiredKeptDictation()
         refreshReport()
         Task {
             await loadDictationLanguages()
@@ -596,6 +600,13 @@ final class PhoneKeyboardHost {
         endSession(reason: "oturum kapandı")
         dictation = nil
         writeStatus()
+        if let bridge {
+            do {
+                try bridge.remove(file: .keptDictation)
+            } catch {
+                keyboardHostLogger.error("Saklı dikte silinemedi, hata: \(String(describing: error), privacy: .public)")
+            }
+        }
         syncShared()
     }
 
@@ -631,6 +642,7 @@ final class PhoneKeyboardHost {
                     self.interruptedSince = Date()
                     keyboardHostLogger.info("Klavye mikrofonu kesildi; oturum bekliyor")
                 }
+                self.finishInterruptedDictation()
             } else if status == .running, self.interruptedSince != nil {
                 self.interruptedSince = nil
                 keyboardHostLogger.info("Klavye mikrofonu yeniden açıldı")
@@ -657,6 +669,12 @@ final class PhoneKeyboardHost {
                 feed.yield(chunk)
                 self.fedSamples += chunk.count
                 self.publishVoiceLevel(chunk: chunk)
+            }
+            // The capture gave up while this session is still open: a running dictation finishes with what was heard
+            // instead of waiting for audio that will not come.
+            if let self, self.microphoneSession == sessionID {
+                keyboardHostLogger.error("Klavye mikrofon akışı oturum açıkken bitti")
+                self.finishInterruptedDictation()
             }
         }
         heartbeat = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] (_: Timer) in
@@ -801,6 +819,7 @@ final class PhoneKeyboardHost {
         let requestID: UUID = command.requestID
         let attempt: UUID = UUID()
         dictationAttempt = attempt
+        interruptedRequestID = nil
         dictationStartedAt = Date()
         extendSession()
         dictation = KeyboardDictation(requestID: requestID, documentID: command.documentID, phase: .preparing, partialText: "", finalText: nil, failure: nil)
@@ -898,6 +917,49 @@ final class PhoneKeyboardHost {
         writeStatus()
     }
 
+    /// The microphone was interrupted (a call, Siri, another app's audio) or its capture ended during a dictation: the
+    /// dictation finishes with the audio already heard instead of waiting through the interruption, when the heartbeat
+    /// stops and the keyboard would drop the words.
+    private func finishInterruptedDictation() {
+        guard let current = dictation, current.phase == .listening || current.phase == .preparing else {
+            return
+        }
+        keyboardHostLogger.info("Klavye diktesi kesintide duyulanlarla bitiriliyor")
+        interruptedRequestID = current.requestID
+        finishDictation()
+    }
+
+    /// The text of a dictation an interruption finished goes to the App Group for "Paste dictation" (the keyboard reads
+    /// it back and deletes it; `clearExpiredKeptDictation` removes one it never read).
+    private func keepInterruptedDictation(requestID: UUID, text: String) {
+        guard let bridge else {
+            return
+        }
+        do {
+            try bridge.write(KeyboardHeardDictation(requestID: requestID, text: text, heardAt: Date()), file: .keptDictation)
+        } catch {
+            keyboardHostLogger.error("Kesintide duyulan dikte saklanamadı, hata: \(String(describing: error), privacy: .public)")
+            return
+        }
+        bridge.post(.status)
+    }
+
+    /// A dictation kept for "Paste dictation" that the keyboard never read back is deleted once past its window (and all
+    /// of it on sign-out, `clearAccountData`): dictation text does not stay on disk.
+    private func clearExpiredKeptDictation() {
+        guard let bridge else {
+            return
+        }
+        do {
+            let stored: KeyboardHeardDictation? = try bridge.read(KeyboardHeardDictation.self, file: .keptDictation)
+            if stored != nil, keyboardRestoredHeardDictation(current: nil, stored: stored, insertedRequestID: nil, now: Date()) == nil {
+                try bridge.remove(file: .keptDictation)
+            }
+        } catch {
+            keyboardHostLogger.error("Süresi geçen saklı dikte silinemedi, hata: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// Dikteyi atar; metin eklenmez.
     func cancelDictation() {
         transcription?.cancel()
@@ -951,6 +1013,12 @@ final class PhoneKeyboardHost {
         }
         transcription = nil
         let text: String? = transcribedText(raw: raw)
+        if interruptedRequestID == requestID {
+            interruptedRequestID = nil
+            if let text {
+                keepInterruptedDictation(requestID: requestID, text: text)
+            }
+        }
         if let text, let polish {
             dictation = KeyboardDictation(
                 requestID: requestID, documentID: current.documentID, phase: .finished, partialText: "", finalText: text, failure: nil, polish: polish
