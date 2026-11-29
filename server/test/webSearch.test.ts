@@ -10,6 +10,7 @@ import {
   webSearchMicroUsd,
   withoutWebSearchTool,
 } from "../src/llm/webSearch";
+import { askScopeRule } from "../src/llm/askScope";
 import { llmCostMicroUsd } from "../src/usage";
 import { type Harness, type Session, defaultHarness, envWith, expectError, req, signIn, startMeeting } from "./helpers";
 
@@ -346,5 +347,26 @@ describe("web araması: Anthropic kuruluşta reddederse", () => {
     expect(await monthlySearches(session.userId)).toBe(0);
     expect(warnings.mock.calls.some((call: unknown[]): boolean => String(call[0]).includes("web_search_tool_errors") && String(call[0]).includes("unavailable"))).toBe(true);
     warnings.mockRestore();
+  });
+});
+
+describe("Sor: yalnız toplantılar", () => {
+  it("Sor cevabının sistem istemi sunucunun kapsam kuralıyla biter; başka amaçlar dokunulmadan gider", async () => {
+    const { harness, session } = await trialAccount();
+    const systems: unknown[] = [];
+    harness.stub(anthropicUrl, async (request: Request): Promise<Response> => {
+      systems.push((await request.json<{ system?: unknown }>()).system);
+      return Response.json(searchMessage(100, 20, 0));
+    });
+    const body = { effort: "low", max_tokens: 2000, system: "Toplantı arşivinden cevapla.", messages: [{ role: "user", content: "Python'da yılan oyunu nasıl yazılır?" }] };
+    expect((await accountLLM(harness, session, "ask_answer", body, null)).status).toBe(200);
+    expect((await accountLLM(harness, session, "note_edit", body, null)).status).toBe(200);
+    expect(systems).toEqual([
+      [
+        { type: "text", text: "Toplantı arşivinden cevapla." },
+        { type: "text", text: askScopeRule, cache_control: { type: "ephemeral" } },
+      ],
+      [{ type: "text", text: "Toplantı arşivinden cevapla.", cache_control: { type: "ephemeral" } }],
+    ]);
   });
 });
