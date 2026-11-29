@@ -347,6 +347,11 @@ struct PhoneKeyboardSettingsList<IntroSection: View, AccountSection: View>: View
                     Text(verbatim: Locale.current.localizedString(forLanguageCode: code) ?? code).tag(code)
                 }
             }
+            if let blocker = keyboardInPlaceBlockerShown(
+                report: host.report, microphoneAllowed: phoneMicrophoneAllowed(), voiceTypingAvailable: phoneVoiceTypingAvailable()
+            ) {
+                PhoneKeyboardInPlaceBlockerRow(blocker: blocker, host: host)
+            }
             if host.isSessionActive {
                 Button("Mikrofon oturumunu bitir", role: .destructive) {
                     host.endSession(reason: "Ayarlar'dan bitirildi")

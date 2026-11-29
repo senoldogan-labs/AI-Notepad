@@ -17,6 +17,9 @@ public struct KeyboardSharedConfig: Sendable, Hashable, Codable {
     public let voiceLanguageCode: String?
     /// Kişisel sözlük: kullanıcının adı ve Gistsmith sözlüğü; toplantı notları açıksa kişiler ve toplantı terimleri.
     public let vocabulary: [String]
+    /// The user's heard → written pairs, applied to a finished dictation before the vocabulary terms
+    /// (`keyboardWordReplacementsApplied`); nil in configs from apps before this field (none).
+    public let replacements: [KeyboardWordReplacement]?
     /// Gistsmith has the microphone permission: the keyboard may then dictate in place, as its capture runs under the
     /// app's permission and cannot ask for it. Nil in configs from apps before this field (treated as not allowed).
     public let microphoneAllowed: Bool?
@@ -42,7 +45,7 @@ public struct KeyboardSharedConfig: Sendable, Hashable, Codable {
 
     public init(
         languages: [KeyboardLanguage], autocorrect: Bool, swipeTyping: Bool, mechanicalSounds: Bool, sessionMinutes: Int, meetingNotesEnabled: Bool,
-        voiceLanguageCode: String?, vocabulary: [String], microphoneAllowed: Bool, theme: KeyboardTheme,
+        voiceLanguageCode: String?, vocabulary: [String], replacements: [KeyboardWordReplacement]?, microphoneAllowed: Bool, theme: KeyboardTheme,
         dictationOptions: KeyboardDictationOptions, typingOptions: KeyboardTypingOptions, dictationTranslationTarget: String?, typingExtras: KeyboardTypingExtras,
         twoLanguageDictation: Bool, accountSignedIn: Bool?
     ) {
@@ -54,6 +57,7 @@ public struct KeyboardSharedConfig: Sendable, Hashable, Codable {
         self.meetingNotesEnabled = meetingNotesEnabled
         self.voiceLanguageCode = voiceLanguageCode
         self.vocabulary = vocabulary
+        self.replacements = replacements
         self.microphoneAllowed = microphoneAllowed
         self.theme = theme
         self.dictationOptions = dictationOptions
@@ -75,17 +79,29 @@ public struct KeyboardReport: Sendable, Hashable, Codable {
     public let hasFullAccess: Bool?
     /// Taps adaptive touch has learned from (`KeyboardTouchModel.totalSamples`); nil in reports from keyboards before it.
     public let touchSamples: Int?
+    /// What kept the keyboard from dictating in place when it last appeared; nil when it could, and in reports from
+    /// keyboards before this field.
+    public let inPlaceBlocker: KeyboardInPlaceBlocker?
 
     public init(lastSeenAt: Date, hasFullAccess: Bool) {
         self.lastSeenAt = lastSeenAt
         self.hasFullAccess = hasFullAccess
         self.touchSamples = nil
+        self.inPlaceBlocker = nil
     }
 
     public init(lastSeenAt: Date, hasFullAccess: Bool, touchSamples: Int) {
         self.lastSeenAt = lastSeenAt
         self.hasFullAccess = hasFullAccess
         self.touchSamples = touchSamples
+        self.inPlaceBlocker = nil
+    }
+
+    public init(lastSeenAt: Date, hasFullAccess: Bool, touchSamples: Int, inPlaceBlocker: KeyboardInPlaceBlocker?) {
+        self.lastSeenAt = lastSeenAt
+        self.hasFullAccess = hasFullAccess
+        self.touchSamples = touchSamples
+        self.inPlaceBlocker = inPlaceBlocker
     }
 }
 

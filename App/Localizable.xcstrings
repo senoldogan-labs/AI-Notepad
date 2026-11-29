@@ -250527,6 +250527,1266 @@
         }
       }
     },
+    "Terimler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begriffe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用語"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "용어"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词汇"
+          }
+        }
+      }
+    },
+    "Kelime değiştirme": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wortersetzungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word replacements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazos de palabras"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanojen korvaukset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacements de mots"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituzioni di parole"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単語の置き換え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단어 바꾸기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woordvervangingen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituições de palavras"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词语替换"
+          }
+        }
+      }
+    },
+    "Değiştirme ekle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzung hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a replacement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un reemplazo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää korvaus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un remplacement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una sostituzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換えを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바꾸기 추가"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervanging toevoegen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar uma substituição"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加替换"
+          }
+        }
+      }
+    },
+    "Değiştirmeleri dışa aktar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzungen exportieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export replacements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar reemplazos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vie korvaukset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les remplacements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta le sostituzioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換えを書き出す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바꾸기 내보내기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervangingen exporteren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar substituições"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出替换"
+          }
+        }
+      }
+    },
+    "Değiştirmeleri içe aktar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzungen importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import replacements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar reemplazos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuo korvaukset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer les remplacements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa le sostituzioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換えを読み込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바꾸기 가져오기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervangingen importeren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar substituições"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入替换"
+          }
+        }
+      }
+    },
+    "Sesle yazma duyduğu kelimeleri senin seçtiğin gibi yazar, ör. “jet hub” yerine “GitHub”. Büyük küçük harf ve aksan fark etmez.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Diktieren schreibt Gistsmith gehörte Wörter so, wie du es festlegst, z. B. „GitHub“ statt „jet hub“. Groß- und Kleinschreibung sowie Akzente spielen keine Rolle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice typing writes the words it hears the way you choose, for example “GitHub” for “jet hub”. Case and accents do not matter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dictado escribe las palabras que oye como tú elijas, por ejemplo «GitHub» en lugar de «jet hub». No importan las mayúsculas ni los acentos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanelu kirjoittaa kuulemansa sanat niin kuin päätät, esimerkiksi “GitHub” sanan “jet hub” tilalle. Isoilla ja pienillä kirjaimilla ja aksenteilla ei ole väliä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dictée écrit les mots entendus comme vous le choisissez, par exemple « GitHub » pour « jet hub ». Les majuscules et les accents n’ont pas d’importance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dettatura scrive le parole ascoltate come scegli tu, ad esempio «GitHub» al posto di «jet hub». Maiuscole e accenti non contano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声入力は、聞き取った単語をあなたが決めた表記で書きます（例：「jet hub」を「GitHub」に）。大文字・小文字やアクセントは区別しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 입력은 들은 단어를 직접 정한 표기로 씁니다. 예: “jet hub” 대신 “GitHub”. 대소문자와 악센트는 구분하지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicteren schrijft gehoorde woorden zoals jij kiest, bijvoorbeeld “GitHub” voor “jet hub”. Hoofdletters en accenten maken niet uit."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado escreve as palavras ouvidas do jeito que você escolher, por exemplo “GitHub” no lugar de “jet hub”. Maiúsculas e acentos não importam."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音输入会按你的设定书写听到的词，例如把“jet hub”写成“GitHub”。不区分大小写和重音。"
+          }
+        }
+      }
+    },
+    "Metin dosyası: satır başına bir tane, “duyulan => yazılan”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textdatei: eine pro Zeile, „gehört => geschrieben“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text file: one per line, “heard => written”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de texto: uno por línea, «oído => escrito»."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekstitiedosto: yksi per rivi, “kuultu => kirjoitettu”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier texte : un par ligne, « entendu => écrit »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File di testo: uno per riga, «sentito => scritto»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストファイル：1行に1つ、「聞こえた語 => 書く語」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텍스트 파일: 한 줄에 하나, “들은 말 => 쓸 말”."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekstbestand: één per regel, “gehoord => geschreven”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo de texto: um por linha, “ouvido => escrito”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文本文件：每行一条，“听到的词 => 写成的词”。"
+          }
+        }
+      }
+    },
+    "Dosya yazılamadı.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht gespeichert werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el archivo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiedostoa ei voitu tallentaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer le fichier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを保存できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 저장할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het bestand kan niet worden bewaard."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o arquivo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存文件。"
+          }
+        }
+      }
+    },
+    "Eklenen değiştirme: %lld. Okunamayan satır: %lld.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzugefügte Ersetzungen: %lld. Übersprungene Zeilen: %lld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacements added: %lld. Lines skipped: %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazos añadidos: %lld. Líneas omitidas: %lld."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisätyt korvaukset: %lld. Ohitetut rivit: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacements ajoutés : %lld. Lignes ignorées : %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituzioni aggiunte: %lld. Righe ignorate: %lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加した置き換え：%lld。読み飛ばした行：%lld。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가된 바꾸기: %lld. 건너뛴 줄: %lld."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegevoegde vervangingen: %lld. Overgeslagen regels: %lld."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituições adicionadas: %lld. Linhas ignoradas: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加的替换：%lld。跳过的行：%lld。"
+          }
+        }
+      }
+    },
+    "Dosya okunamadı.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht gelesen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be read."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el archivo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiedostoa ei voitu lukea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le fichier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere il file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読み込めませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 읽을 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het bestand kan niet worden gelezen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o arquivo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取文件。"
+          }
+        }
+      }
+    },
+    "Duyulan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oído"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuultu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞こえた語"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들은 말"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehoord"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvido"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听到的词"
+          }
+        }
+      }
+    },
+    "Yazılacak": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben als"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write as"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir como"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjoita muodossa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi come"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書く語"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쓸 말"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijven als"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever como"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写成"
+          }
+        }
+      }
+    },
+    "Sesle yazmada kelime değiştirmek için “duyulan => yazılan” biçiminde bir satır yaz, ör. “jet hub => GitHub”. Büyük küçük harf ve aksan fark etmez.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Wörter beim Diktieren zu ersetzen, schreibe eine Zeile wie „gehört => geschrieben“, z. B. „jet hub => GitHub“. Groß- und Kleinschreibung sowie Akzente spielen keine Rolle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To replace words in voice typing, write a line like “heard => written”, for example “jet hub => GitHub”. Case and accents do not matter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para reemplazar palabras en el dictado, escribe una línea como «oído => escrito», por ejemplo «jet hub => GitHub». No importan las mayúsculas ni los acentos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jos haluat korvata sanoja sanelussa, kirjoita rivi muodossa “kuultu => kirjoitettu”, esimerkiksi “jet hub => GitHub”. Isoilla ja pienillä kirjaimilla ja aksenteilla ei ole väliä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour remplacer des mots dans la dictée, écrivez une ligne comme « entendu => écrit », par exemple « jet hub => GitHub ». Les majuscules et les accents n’ont pas d’importance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per sostituire parole nella dettatura, scrivi una riga come «sentito => scritto», ad esempio «jet hub => GitHub». Maiuscole e accenti non contano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声入力で単語を置き換えるには、「聞こえた語 => 書く語」の形式で1行書きます（例：「jet hub => GitHub」）。大文字・小文字やアクセントは区別しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 입력에서 단어를 바꾸려면 “들은 말 => 쓸 말” 형식으로 한 줄을 쓰세요. 예: “jet hub => GitHub”. 대소문자와 악센트는 구분하지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om woorden bij het dicteren te vervangen, schrijf je een regel zoals “gehoord => geschreven”, bijvoorbeeld “jet hub => GitHub”. Hoofdletters en accenten maken niet uit."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para substituir palavras no ditado, escreva uma linha como “ouvido => escrito”, por exemplo “jet hub => GitHub”. Maiúsculas e acentos não importam."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要在语音输入中替换词语，请写一行“听到的词 => 写成的词”，例如“jet hub => GitHub”。不区分大小写和重音。"
+          }
+        }
+      }
+    },
+    "Tam Erişim kapalı: klavye Gistsmith'e ulaşamıyor, bu yüzden sesle yazmak için uygulamayı açıyor. Ayarlar › Klavyeler'de Tam Erişim'e izin ver.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollzugriff ist aus: Die Tastatur erreicht Gistsmith nicht und öffnet deshalb zum Diktieren die App. Erlaube den Vollzugriff unter Einstellungen › Tastaturen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Access is off: the keyboard cannot reach Gistsmith, so it opens the app for voice typing. Allow Full Access in Settings › Keyboards."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso completo está desactivado: el teclado no puede comunicarse con Gistsmith, así que abre la app para dictar. Permite el acceso completo en Ajustes › Teclados."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täysi pääsy on pois päältä: näppäimistö ei tavoita Gistsmithiä, joten se avaa sovelluksen sanelua varten. Salli täysi pääsy kohdassa Asetukset › Näppäimistöt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accès complet est désactivé : le clavier ne peut pas joindre Gistsmith et ouvre donc l’app pour la dictée. Autorisez l’accès complet dans Réglages › Claviers."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accesso completo è disattivato: la tastiera non raggiunge Gistsmith e quindi apre l’app per la dettatura. Consenti l’accesso completo in Impostazioni › Tastiere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルアクセスがオフです：キーボードがGistsmithに接続できないため、音声入力のためにアプリを開きます。設定 › キーボードでフルアクセスを許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 접근이 꺼져 있습니다. 키보드가 Gistsmith에 연결할 수 없어 음성 입력을 위해 앱을 엽니다. 설정 › 키보드에서 전체 접근을 허용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volledige toegang staat uit: het toetsenbord bereikt Gistsmith niet en opent daarom de app om te dicteren. Sta volledige toegang toe in Instellingen › Toetsenborden."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Acesso Total está desativado: o teclado não alcança o Gistsmith e por isso abre o app para ditar. Permita o Acesso Total em Ajustes › Teclados."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全访问已关闭：键盘无法连接 Gistsmith，因此会打开 App 进行语音输入。请在“设置 › 键盘”中允许完全访问。"
+          }
+        }
+      }
+    },
+    "Gistsmith'in mikrofon izni yok: klavye uygulamayı açmadan dinleyemiyor, sesle yazmak için uygulamayı açıyor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith hat keine Mikrofonberechtigung: Die Tastatur kann nicht zuhören, ohne die App zu öffnen, und öffnet sie deshalb zum Diktieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith has no microphone permission: the keyboard cannot listen without opening the app, so it opens the app for voice typing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith no tiene permiso de micrófono: el teclado no puede escuchar sin abrir la app, así que la abre para dictar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmithillä ei ole mikrofonin lupaa: näppäimistö ei voi kuunnella avaamatta sovellusta, joten se avaa sen sanelua varten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith n’a pas l’autorisation d’utiliser le micro : le clavier ne peut pas écouter sans ouvrir l’app et l’ouvre donc pour la dictée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith non ha il permesso per il microfono: la tastiera non può ascoltare senza aprire l’app e quindi la apre per la dettatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmithにマイクの許可がありません：キーボードはアプリを開かずに聞き取れないため、音声入力のためにアプリを開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith에 마이크 권한이 없습니다. 키보드는 앱을 열지 않고는 들을 수 없어 음성 입력을 위해 앱을 엽니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith heeft geen toegang tot de microfoon: het toetsenbord kan niet luisteren zonder de app te openen en opent die daarom om te dicteren."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Gistsmith não tem permissão de microfone: o teclado não consegue ouvir sem abrir o app e por isso o abre para ditar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gistsmith 没有麦克风权限：键盘不打开 App 就无法收听，因此会打开 App 进行语音输入。"
+          }
+        }
+      }
+    },
+    "Bu dilin cihaz içi dikte modeli yüklü değil: klavye sesle yazmak için uygulamayı açıyor. Model inince uygulamayı açmadan dinler.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Diktiermodell dieser Sprache ist nicht auf dem Gerät installiert: Die Tastatur öffnet zum Diktieren die App. Nach der Installation hört sie zu, ohne die App zu öffnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This language's on-device dictation model is not installed: the keyboard opens the app for voice typing. Once the model is installed it listens without opening the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo de dictado de este idioma no está instalado en el dispositivo: el teclado abre la app para dictar. Cuando se instale, escuchará sin abrir la app."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämän kielen laitteen sisäistä sanelumallia ei ole asennettu: näppäimistö avaa sovelluksen sanelua varten. Asennuksen jälkeen se kuuntelee avaamatta sovellusta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle de dictée de cette langue n’est pas installé sur l’appareil : le clavier ouvre l’app pour la dictée. Une fois le modèle installé, il écoute sans ouvrir l’app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello di dettatura di questa lingua non è installato sul dispositivo: la tastiera apre l’app per la dettatura. Una volta installato, ascolta senza aprire l’app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この言語のデバイス内ディクテーションモデルがインストールされていません：キーボードは音声入力のためにアプリを開きます。インストール後はアプリを開かずに聞き取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 언어의 기기 내 받아쓰기 모델이 설치되어 있지 않습니다. 키보드가 음성 입력을 위해 앱을 엽니다. 모델이 설치되면 앱을 열지 않고 듣습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het dicteermodel van deze taal is niet op het apparaat geïnstalleerd: het toetsenbord opent de app om te dicteren. Na installatie luistert het zonder de app te openen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo de ditado deste idioma não está instalado no aparelho: o teclado abre o app para ditar. Depois de instalado, ele ouve sem abrir o app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此语言的设备端听写模型尚未安装：键盘会打开 App 进行语音输入。安装后无需打开 App 即可收听。"
+          }
+        }
+      }
+    },
+    "Klavyeye ayrılan bellek şu an dar: sesle yazmak için uygulamayı açıyor. Başka uygulamaları kapatınca düzelebilir.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Tastatur steht gerade wenig Speicher zur Verfügung: Sie öffnet zum Diktieren die App. Andere Apps zu schließen kann helfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The memory iOS gives the keyboard is tight right now: it opens the app for voice typing. Closing other apps may help."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La memoria que iOS da al teclado es escasa ahora: abre la app para dictar. Cerrar otras apps puede ayudar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näppäimistölle annettua muistia on nyt vähän: se avaa sovelluksen sanelua varten. Muiden sovellusten sulkeminen voi auttaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mémoire allouée au clavier est limitée pour l’instant : il ouvre l’app pour la dictée. Fermer d’autres apps peut aider."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La memoria concessa alla tastiera è poca al momento: apre l’app per la dettatura. Chiudere altre app può aiutare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードに割り当てられたメモリが今は少なくなっています：音声入力のためにアプリを開きます。ほかのアプリを閉じると改善することがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드에 할당된 메모리가 지금 부족합니다. 음성 입력을 위해 앱을 엽니다. 다른 앱을 닫으면 도움이 될 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het toetsenbord heeft nu weinig geheugen: het opent de app om te dicteren. Andere apps sluiten kan helpen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A memória do teclado está curta agora: ele abre o app para ditar. Fechar outros apps pode ajudar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘当前可用的内存很少：会打开 App 进行语音输入。关闭其他 App 可能有帮助。"
+          }
+        }
+      }
+    },
+    "Modeli indir": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell laden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the model"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar el modelo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lataa malli"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger le modèle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica il modello"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルをダウンロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 다운로드"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model downloaden"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixar o modelo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载模型"
+          }
+        }
+      }
+    },
     "Mikrofon kesildi; duyulanlar eklendi.": {
       "localizations": {
         "de": {

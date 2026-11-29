@@ -106,6 +106,8 @@ final class PhoneKeyboardHost {
     @ObservationIgnored var recognitionTerms: @MainActor () -> [String] = { [] }
     /// Klavyeye gidecek kendi sözlüğü (ad ve tanıma sözlüğü) ve toplantılardan gelen adlar ve terimler.
     @ObservationIgnored var vocabularySources: @MainActor () -> (own: [String], meetingDerived: [String]) = { ([], []) }
+    /// The signed-in account's heard → written pairs (dictation word replacements; kept in the vocabulary text).
+    @ObservationIgnored var replacementsSource: @MainActor () -> [KeyboardWordReplacement] = { [] }
     /// Klavyedeki toplantı listesi (yalnız ayar açıkken yazılır).
     @ObservationIgnored var meetingSnapshot: @MainActor () -> KeyboardMeetingSnapshot = { KeyboardMeetingSnapshot(meetings: []) }
     /// Toplantı kaydı sürüyor mu.
@@ -238,6 +240,7 @@ final class PhoneKeyboardHost {
             mechanicalSounds: defaults.bool(forKey: PhoneKeyboardKey.mechanicalSounds), sessionMinutes: phoneKeyboardSessionMinutes(),
             meetingNotesEnabled: meetingNotes, voiceLanguageCode: phoneKeyboardVoiceLanguage(),
             vocabulary: keyboardVocabulary(own: sources.own, meetingDerived: sources.meetingDerived, meetingNotesEnabled: meetingNotes, limit: 300),
+            replacements: isSignedIn ? replacementsSource() : [],
             microphoneAllowed: phoneMicrophoneAllowed(), theme: phoneKeyboardTheme(),
             dictationOptions: phoneKeyboardDictationOptions(), typingOptions: phoneKeyboardTypingOptions(),
             dictationTranslationTarget: phoneKeyboardTranslationTarget(),
@@ -276,7 +279,7 @@ final class PhoneKeyboardHost {
             let updated: KeyboardSharedConfig = KeyboardSharedConfig(
                 languages: current.languages, autocorrect: current.autocorrect, swipeTyping: current.swipeTyping,
                 mechanicalSounds: current.mechanicalSounds, sessionMinutes: current.sessionMinutes, meetingNotesEnabled: current.meetingNotesEnabled,
-                voiceLanguageCode: current.voiceLanguageCode, vocabulary: current.vocabulary, microphoneAllowed: allowed, theme: theme,
+                voiceLanguageCode: current.voiceLanguageCode, vocabulary: current.vocabulary, replacements: current.replacements, microphoneAllowed: allowed, theme: theme,
                 dictationOptions: current.dictationOptions ?? phoneKeyboardDictationOptions(),
                 typingOptions: current.typingOptions ?? phoneKeyboardTypingOptions(),
                 dictationTranslationTarget: current.dictationTranslationTarget,

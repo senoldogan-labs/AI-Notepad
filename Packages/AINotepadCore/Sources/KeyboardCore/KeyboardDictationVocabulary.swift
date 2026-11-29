@@ -53,7 +53,7 @@ public func keyboardVocabularyApplied(text: String, vocabulary: [String], isComm
 }
 
 /// A word split into its leading punctuation, letters and trailing punctuation, with the whitespace after it.
-private struct VocabularyToken {
+struct VocabularyToken {
     let lead: String
     let core: String
     let trail: String
@@ -64,7 +64,7 @@ private struct VocabularyToken {
     }
 }
 
-private func vocabularyTokens(text: String) -> [VocabularyToken] {
+func vocabularyTokens(text: String) -> [VocabularyToken] {
     var tokens: [VocabularyToken] = []
     var word: String = ""
     var separator: String = ""

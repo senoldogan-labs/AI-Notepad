@@ -2,6 +2,7 @@ import AINotepadCore
 import AINotepadUI
 import AppKit
 import AuthenticationServices
+import KeyboardCore
 import SwiftUI
 import UniformTypeIdentifiers
 import os
@@ -564,7 +565,10 @@ private struct RecordingSettings: View {
                     SettingsMoreText(summary: Text("Doğru yazılması gereken adlar ve terimler; satır başına bir tane, en fazla 30."), details: Text(vocabularyHelp))
                 } content: {
                     SettingsTextEditor(text: Binding<String>(get: { model.vocabulary }, set: { (text: String) -> Void in model.setVocabulary(text: text) }), height: 80)
-                    Text("\(customVocabulary(text: model.vocabulary).count) terim")
+                    Text("\(customVocabulary(text: keyboardVocabularyParts(text: model.vocabulary).termsText).count) terim")
+                        .appFont(size: 12, weight: .regular)
+                        .foregroundStyle(Theme.muted)
+                    Text("Sesle yazmada kelime değiştirmek için “duyulan => yazılan” biçiminde bir satır yaz, ör. “jet hub => GitHub”. Büyük küçük harf ve aksan fark etmez.")
                         .appFont(size: 12, weight: .regular)
                         .foregroundStyle(Theme.muted)
                 }

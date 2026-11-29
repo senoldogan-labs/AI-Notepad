@@ -144,10 +144,16 @@ public func meetingToAutoRecord(meetings: [CalendarMeeting], records: [MeetingRe
 }
 
 /// Kullanıcının tanıma sözlüğü: satır ya da virgülle ayrılmış; servis kurallarına uymayanlar (2–40 karakter, en fazla
-/// 5 sözcük) atılır. Saf fonksiyondur.
+/// 5 sözcük) atılır. "duyulan => yazılan" satırı (yalnız sesle yazmanın kelime değiştirmesi) yazılanı terim olarak verir.
+/// Saf fonksiyondur.
 public func customVocabulary(text: String) -> [String] {
-    text.split(whereSeparator: { $0 == "\n" || $0 == "," })
-        .compactMap { sanitizedKeyterm(String($0)) }
+    text.components(separatedBy: "\n").flatMap { (line: String) -> [String] in
+        // A "heard => written" replacement line (dictation only) contributes the written spelling as one term.
+        if let separator = line.range(of: "=>") {
+            return sanitizedKeyterm(String(line[separator.upperBound...])).map { [$0] } ?? []
+        }
+        return line.split(separator: ",").compactMap { sanitizedKeyterm(String($0)) }
+    }
 }
 
 /// Toplantı öncesi brifing sorusu (arşive sorulur): aynı kişilerle ya da konuda önceki görüşmeler, kararlar ve açık

@@ -3,6 +3,7 @@ import AINotepadUI
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import KeyboardCore
 import Observation
 import os
 
@@ -430,9 +431,13 @@ final class DictationController {
                 setPill(.transcribing)
                 // macOS 26+'da ses dinlerken yazıya döküldü; burada yalnız son kısım kesinleşir.
                 let raw: String = try await transcription.value
-                guard let text = dictationInsertText(raw: raw) else {
+                guard let inserted = dictationInsertText(raw: raw) else {
                     throw DictationError.noSpeech
                 }
+                // The user's heard → written pairs from the vocabulary (same ones the iPhone keyboard applies).
+                let text: String = keyboardWordReplacementsApplied(
+                    text: inserted, replacements: keyboardVocabularyParts(text: model.vocabulary).replacements
+                )
                 try await deliver(text: text, listeningID: id)
                 recordFeatureUsage(feature: .dictation)
             } catch {

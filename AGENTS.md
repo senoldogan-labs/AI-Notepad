@@ -25,8 +25,14 @@ Tasarım: `docs/superpowers/specs/`. Planlar: `docs/superpowers/plans/`.
   yalnız bağımlılıksız `KeyboardCore`'a bağlanır (uzantının bellek sınırı; AINotepadCore/WhisperKit girmez). iOS 26+'da
   klavye uygulamayı açmadan kendisi dikte eder (`iOSKeyboard/KeyboardInPlaceDictation.swift`): uzantı kayıt yapamaz, gizli
   bir `WKWebView`'in `getUserMedia`'sı Gistsmith'in mikrofon izniyle kaydeder, `DictationTranscriber` yazıya döker;
-  koşulları (Tam Erişim, uygulamanın klavyeye yazdığı mikrofon izni, kurulu dil modeli, bellek) `keyboardInPlaceIsReady`,
-  yolu `keyboardDictationRoute` seçer. Simülatörde dikte modeli biçim vermez (`noAudioFormat`): klavye istemi sessizce
+  koşulları (Tam Erişim, uygulamanın klavyeye yazdığı mikrofon izni, kurulu dil modeli, bellek) `keyboardInPlaceBlocker`
+  (nedeni verir; `keyboardInPlaceIsReady` onun nil olması), yolu `keyboardDictationRoute` seçer; klavye nedeni raporuna yazar
+  (`KeyboardReport.inPlaceBlocker`), Ayarlar › Klavye › Sesle yazma çözümüyle gösterir (`keyboardInPlaceBlockerShown`).
+  Kelime değiştirme ("jet hub" → "GitHub"): hesabın sözlük metninde `duyulan => yazılan` satırları (`keyboardVocabularyParts`;
+  `customVocabulary` yalnız yazılanı tanıma terimi sayar), klavyeye `KeyboardSharedConfig.replacements` ile gider ve bitmiş
+  dikteye terimlerden önce `keyboardWordReplacementsApplied` uygulanır; Mac'te sesle yazma aynısını uygular. Sayı alanlarında
+  (`numberPad`, `decimalPad`, `phonePad`) klavye kendi tuş takımını (`keyboardNumberPadRows`) gösterir; Simülatörde sayı alanını
+  Ayarlar › Klavye › Dene'deki gibi açık bir uygulamada dene. Şifre alanında iOS üçüncü taraf klavye göstermez. Simülatörde dikte modeli biçim vermez (`noAudioFormat`): klavye istemi sessizce
   uygulamaya devreder. Uygulamanın oturumu açıksa ya da klavye dikte edemezse
   sesle yazma `gistsmith://keyboard/dictate/<istek>` ile uygulamayı açar, `iOS/Keyboard/` dinler,
   ikisi App Group'taki dosyalar ve Darwin bildirimleriyle konuşur; klavyeden soru da aynı yolla

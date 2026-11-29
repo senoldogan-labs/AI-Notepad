@@ -330,6 +330,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         if hasFullAccess, KeyboardInPlaceDictation.isSupportedBySystem {
             Task { [weak self] in
                 await self?.inPlace.refreshInstalledLocales()
+                // The models are known now: the report says whether, and why not, the keyboard dictates in place.
+                if let self, let bridge = self.bridge {
+                    self.publishReport(bridge: bridge)
+                }
             }
         }
     }
@@ -505,7 +509,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
     /// Tells the app the keyboard is there, whether it has Full Access and how many taps adaptive touch has learned from.
     private func publishReport(bridge: KeyboardBridge) {
         do {
-            try bridge.write(KeyboardReport(lastSeenAt: Date(), hasFullAccess: hasFullAccess, touchSamples: grid.learnedTouchSamples), file: .report)
+            let blocker: KeyboardInPlaceBlocker? = keyboardInPlaceBlocker(
+                systemSupportsIt: KeyboardInPlaceDictation.isSupportedBySystem, hasFullAccess: hasFullAccess,
+                microphoneAllowed: config?.microphoneAllowed == true, installedLocale: inPlace.locale(languageCode: voiceLanguageCode()),
+                headroomBytes: UInt64(os_proc_available_memory())
+            )
+            try bridge.write(
+                KeyboardReport(lastSeenAt: Date(), hasFullAccess: hasFullAccess, touchSamples: grid.learnedTouchSamples, inPlaceBlocker: blocker), file: .report
+            )
             bridge.post(.report)
         } catch {
             keyboardLogger.error("Keyboard report write failed: \(String(describing: error), privacy: .public)")
@@ -710,7 +721,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         if model.isDictationBar != showsBar {
             model.isDictationBar = showsBar
         }
-        let rows: [[KeyboardKey]] = showsBar ? keyboardDictationBarRows(showsGlobe: showsGlobe) : keyboardRows(language: language, layout: layout, page: page, options: options)
+        let pad: KeyboardNumberPadKind? = showsBar ? nil : numberPadKind()
+        let rows: [[KeyboardKey]]
+        if showsBar {
+            rows = keyboardDictationBarRows(showsGlobe: showsGlobe)
+        } else if let pad {
+            rows = keyboardNumberPadRows(kind: pad, showsGlobe: showsGlobe, decimalSeparator: Locale.current.decimalSeparator ?? ".")
+        } else {
+            rows = keyboardRows(language: language, layout: layout, page: page, options: options)
+        }
         let isListening: Bool
         switch model.micState {
         case .listening, .finishing, .starting:
@@ -721,8 +740,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
         grid.update(model: KeyboardGridModel(
             rows: rows, language: language, layout: layout, page: page, shift: shift, returnTitle: returnTitle(), returnIsProminent: returnTitle() != nil,
             isDark: model.isDark, isLandscape: isLandscape, isMicrophoneActive: isListening,
-            allowsSwipe: !showsBar && page == .letters && !model.isAsking && (config?.swipeTyping ?? true) && textCheckerLanguage(for: language) != nil,
-            brand: model.brand, showsKeyPopups: typingOptions().keyPopups, quickAccents: typingChoices().quickAccents
+            allowsSwipe: !showsBar && pad == nil && page == .letters && !model.isAsking && (config?.swipeTyping ?? true) && textCheckerLanguage(for: language) != nil,
+            brand: model.brand, showsKeyPopups: typingOptions().keyPopups, quickAccents: typingChoices().quickAccents,
+            isNumberPad: pad != nil
         ))
         let coversKeys: Bool = dictationCoversKeys(model.micState)
         // The question's answer covers the keys while the microphone is idle (the strip above shows the question).
@@ -833,6 +853,24 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             mode: typingOptions().mode ?? .full, voiceTypingAvailable: model.showsMicrophone, isAsking: model.isAsking || model.askState != .idle,
             panelIsOpen: model.panel != .none
         )
+    }
+
+    /// The number pad the field asks for (digits, decimal, phone), nil for every other field. The question field of Ask
+    /// takes letters. (iOS never shows a third-party keyboard in a secure field, so a password needs no case here.)
+    private func numberPadKind() -> KeyboardNumberPadKind? {
+        guard !model.isAsking else {
+            return nil
+        }
+        switch textDocumentProxy.keyboardType {
+        case .numberPad, .asciiCapableNumberPad:
+            return .digits
+        case .decimalPad:
+            return .decimal
+        case .phonePad:
+            return .phone
+        default:
+            return nil
+        }
     }
 
     private func fieldKind() -> KeyboardFieldKind {
@@ -1179,7 +1217,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             }
             return
         }
-        if ".,!?;:".contains(output), output.count == 1 {
+        if numberPadKind() != nil {
+            // Number pad: the key is the character (no autocorrect, spacing or capitals around "." or ",").
+            lastCorrection = nil
+            insert(output)
+        } else if ".,!?;:".contains(output), output.count == 1 {
             commitWord(separator: output)
         } else {
             lastCorrection = nil
@@ -2019,8 +2061,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
             text: text, polish: polish, languageCode: dictationLanguageCode(), options: dictationOptions()
         )
         let code: String = dictationLanguageCode()
+        // The user's heard → written pairs go first, so a written spelling is then matched with the terms like any word.
         return keyboardVocabularyApplied(
-            text: written, vocabulary: config?.vocabulary ?? [],
+            text: keyboardWordReplacementsApplied(text: written, replacements: config?.replacements ?? []), vocabulary: config?.vocabulary ?? [],
             isCommonWord: { [weak self] (word: String) -> Bool? in self?.commonWordVerdict(word, languageCode: code) }
         )
     }

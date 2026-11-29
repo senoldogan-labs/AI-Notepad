@@ -67,6 +67,16 @@ struct PhoneHome: View {
                         }
                     }
                 }
+                Button {
+                    navigate(.feedback)
+                } label: {
+                    Label("Geri bildirim gönder", systemImage: "bubble.left.and.text.bubble.right")
+                        .appFont(size: 13, weight: .regular)
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 4)

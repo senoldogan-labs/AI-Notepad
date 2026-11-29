@@ -70,6 +70,8 @@ import Testing
         // Tanıma terimleri: ad ve sözlük öne, sonra kayıtlı kişiler, en sona toplantılardan gelenler; sınırda onlar düşer.
         #expect(recognitionKeyterms(userName: "Senol", vocabulary: "Kela\nOmaKanta, x", savedPeople: ["Liisa"], records: [record], limit: 6)
             == ["Senol", "Kela", "OmaKanta", "Liisa", "Mikko", "Aino"])
+        // A "heard => written" line (dictation word replacement) gives only the written spelling, never the arrow.
+        #expect(customVocabulary(text: "Kela\njet hub => GitHub, Inc\nOmaKanta, x\nbroken =>") == ["Kela", "GitHub Inc", "OmaKanta"])
         #expect(meetingKeyterms(records: [record], userName: "", limit: 2) == ["Mikko", "Aino"])
     }
 }
