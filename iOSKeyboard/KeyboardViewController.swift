@@ -2318,10 +2318,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardGridDelegate 
     /// The finished text of a dictation kept when the keyboard hid: it replaces the words kept for it (in memory, and in
     /// the App Group while the keyboard is hidden), unless they were pasted or a newer dictation took their place.
     private func keptDictationFinished(_ finished: KeyboardHeardDictation) {
+        // Recorded when it finished: newer than the words kept for it, so it wins in memory, in the file and on restore.
         guard let replaced = keyboardHeardDictationFinishing(existing: heardDictation, finished: finished) else {
             return
         }
-        heardDictation = KeyboardHeardDictation(requestID: replaced.requestID, text: replaced.text, heardAt: heardDictation?.heardAt ?? replaced.heardAt)
+        heardDictation = replaced
         if view.window == nil {
             storeKeptDictation()
         } else {
@@ -2412,7 +2413,7 @@ private func writeKeptDictationFinished(_ finished: KeyboardHeardDictation, brid
         guard let stored, keyboardHeardDictationFinishing(existing: stored, finished: finished) != nil, !finished.text.isEmpty else {
             return
         }
-        try bridge.write(KeyboardHeardDictation(requestID: stored.requestID, text: finished.text, heardAt: stored.heardAt), file: .keptDictation)
+        try bridge.write(finished, file: .keptDictation)
     } catch {
         keyboardLogger.error("Keyboard kept dictation update failed: \(String(describing: error), privacy: .public)")
     }

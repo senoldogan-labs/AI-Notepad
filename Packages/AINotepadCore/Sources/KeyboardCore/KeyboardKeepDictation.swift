@@ -34,9 +34,9 @@ public func keyboardKeptDictationText(finalText: String?, partialText: String) -
 
 /// The dictation "Paste dictation" should hold after reading the one kept in the App Group (`stored`, written when the
 /// keyboard hid or by Gistsmith after an interruption) next to the one in memory (`current`): the newer of the two
-/// that did not go in and are at most `keyboardPasteDictationWindow` old; on a tie the stored one (it may carry the
-/// finished text of a dictation that was still running when the keyboard hid). Nil when neither qualifies. Pure
-/// function.
+/// that did not go in and are at most `keyboardPasteDictationWindow` old; on a tie the stored one. The finished text of a
+/// dictation that was still running when the keyboard hid is recorded when it finished, so it is the newer one and wins
+/// over the words kept for it. Nil when neither qualifies. Pure function.
 public func keyboardRestoredHeardDictation(
     current: KeyboardHeardDictation?, stored: KeyboardHeardDictation?, insertedRequestID: UUID?, now: Date
 ) -> KeyboardHeardDictation? {
@@ -100,7 +100,8 @@ public func keyboardTextAfterSent(heard: String, sent: String) -> String {
     guard !gone.isEmpty else {
         return whole
     }
-    if whole.hasPrefix(gone) {
+    // Only at a word's end: "see you" sent and "see youth group" heard must not leave "th group".
+    if whole.hasPrefix(gone), whole.dropFirst(gone.count).first.map(\.isWhitespace) ?? true {
         return String(whole.dropFirst(gone.count)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
     var wordsToSkip: Int = gone.split(whereSeparator: \.isWhitespace).count

@@ -35,12 +35,14 @@ import Testing
         #expect(keyboardRestoredHeardDictation(current: nil, stored: nil, insertedRequestID: nil, now: now) == nil)
     }
 
-    @Test func restoredTieTakesTheStoredFinishedText() {
+    @Test func finishedTextWinsOverTheWordsKeptForItEitherWay() {
         let now: Date = Date()
         let id: UUID = UUID()
-        let heardAt: Date = now.addingTimeInterval(-5)
-        let partial: KeyboardHeardDictation = KeyboardHeardDictation(requestID: id, text: "see you", heardAt: heardAt)
-        let finished: KeyboardHeardDictation = KeyboardHeardDictation(requestID: id, text: "See you at five.", heardAt: heardAt)
+        // The words kept when the keyboard hid, then the finished transcript a moment later.
+        let partial: KeyboardHeardDictation = KeyboardHeardDictation(requestID: id, text: "see you", heardAt: now.addingTimeInterval(-5))
+        let finished: KeyboardHeardDictation = KeyboardHeardDictation(requestID: id, text: "See you at five.", heardAt: now.addingTimeInterval(-4))
+        // In memory with the partial still in the file (the controller outlived the hide), and the other way round.
+        #expect(keyboardRestoredHeardDictation(current: finished, stored: partial, insertedRequestID: nil, now: now) == finished)
         #expect(keyboardRestoredHeardDictation(current: partial, stored: finished, insertedRequestID: nil, now: now) == finished)
     }
 
@@ -87,6 +89,8 @@ import Testing
         #expect(keyboardTextAfterSent(heard: "see you", sent: "see you at five") == "")
         #expect(keyboardTextAfterSent(heard: " hello  there\nfriend ", sent: "") == "hello  there\nfriend")
         #expect(keyboardTextAfterSent(heard: "first line\nsecond line", sent: "first line") == "second line")
+        // The last sent word grew: whole words are skipped, never part of one.
+        #expect(keyboardTextAfterSent(heard: "see youth group tonight", sent: "see you") == "group tonight")
     }
 
     @Test func micStateAfterSentCarriesOnlyTheNewMessage() {
