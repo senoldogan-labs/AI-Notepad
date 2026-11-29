@@ -85,7 +85,11 @@ public func keyboardInPlaceBlockerShown(report: KeyboardReport?, microphoneAllow
     if report.hasFullAccess == false {
         return .fullAccessOff
     }
-    return microphoneAllowed ? report.inPlaceBlocker : .microphonePermissionMissing
+    guard microphoneAllowed else {
+        return .microphonePermissionMissing
+    }
+    // Allowed since the keyboard last looked: its stale microphone reason is gone until it reports again.
+    return report.inPlaceBlocker == .microphonePermissionMissing ? nil : report.inPlaceBlocker
 }
 
 /// The installed dictation locale for a language code ("tr", "nb"): the one in the user's region, then the language's

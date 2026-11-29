@@ -52,6 +52,9 @@ import Testing
         #expect(keyboardInPlaceBlockerShown(report: KeyboardReport(lastSeenAt: seen, hasFullAccess: true), microphoneAllowed: true, voiceTypingAvailable: true) == nil)
         #expect(keyboardInPlaceBlockerShown(report: nil, microphoneAllowed: true, voiceTypingAvailable: true) == nil)
         #expect(keyboardInPlaceBlockerShown(report: model, microphoneAllowed: true, voiceTypingAvailable: false) == nil)
+        // The keyboard still says the microphone is missing, but the app now has it: nothing stale is shown.
+        let staleMic: KeyboardReport = KeyboardReport(lastSeenAt: seen, hasFullAccess: true, touchSamples: 0, inPlaceBlocker: .microphonePermissionMissing)
+        #expect(keyboardInPlaceBlockerShown(report: staleMic, microphoneAllowed: true, voiceTypingAvailable: true) == nil)
     }
 
     @Test func localePrefersRegionThenLanguageCountry() {

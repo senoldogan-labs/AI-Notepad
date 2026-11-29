@@ -21,6 +21,8 @@ struct PhoneVocabularyScreen: View {
     @State private var notice: String?
     /// Sayfa açılışında metin yüklenmeden kaydedilmesin (boş metin sözlüğü silerdi).
     @State private var isLoaded: Bool = false
+    /// The terms as loaded, until the first edit: setting them on appear must not rewrite the saved text.
+    @State private var loadedTerms: String?
 
     var body: some View {
         PhoneGroupedList {
@@ -92,11 +94,18 @@ struct PhoneVocabularyScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             let parts: KeyboardVocabularyParts = keyboardVocabularyParts(text: store.vocabulary)
+            loadedTerms = parts.termsText
             termsText = parts.termsText
             replacements = parts.replacements
             isLoaded = true
         }
         .onChange(of: termsText) {
+            if let initial = loadedTerms {
+                guard termsText != initial else {
+                    return
+                }
+                loadedTerms = nil
+            }
             save()
         }
         .sheet(item: $draft) { (value: ReplacementDraft) in
