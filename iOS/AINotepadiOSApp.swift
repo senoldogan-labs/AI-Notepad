@@ -836,6 +836,9 @@ private func attachKeyboardHost(store: PhoneStore, recorder: PhoneRecorder, askD
         )
         return (own, derived)
     }
+    host.replacementsSource = { [weak store] () -> [KeyboardWordReplacement] in
+        store.map { keyboardVocabularyParts(text: $0.vocabulary).replacements } ?? []
+    }
     host.meetingSnapshot = { [weak store] () -> KeyboardMeetingSnapshot in
         guard let store else {
             return KeyboardMeetingSnapshot(meetings: [])
@@ -988,6 +991,8 @@ enum PhoneRoute: Hashable {
     case connections
     /// Ayarlar › Gistsmith'i paylaş: QR kodu ve paylaşım sayfası.
     case shareApp
+    /// Geri bildirim formu (ana ekranın altındaki bağlantı; Ayarlar'daki satır aynı formu açar).
+    case feedback
 }
 
 /// Gezinme durumu: ana ekranın üstündeki sayfa yığını ve kitaplık sayfası. Uygulama içindeki bağlantılar yığına ekler

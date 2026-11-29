@@ -53,6 +53,8 @@ struct KeyboardGridModel: Equatable {
     let showsKeyPopups: Bool
     /// Holding a letter preselects its main accent (`keyboardQuickAccentIndex`; Settings › Keyboard, "Quick accents").
     let quickAccents: Bool
+    /// The rows are a number pad (`keyboardNumberPadRows`): big digits, no letters.
+    let isNumberPad: Bool
 
     /// Whether `other` has the same caps and differs at most in the letters' case or in touch behaviour (swipe, pop-ups):
     /// then only the labels change (`KeyboardGridView.recase`), not the caps.
@@ -242,7 +244,7 @@ final class KeyboardGridView: UIView {
         case .character(let character):
             let shown: String = capLabel(character: character, model: model)
             label.text = shown
-            label.font = .systemFont(ofSize: (model.page == .letters && character.first?.isLetter == true ? 25 : 22) * labelScale, weight: .regular)
+            label.font = .systemFont(ofSize: (model.isNumberPad ? 32 : model.page == .letters && character.first?.isLetter == true ? 25 : 22) * labelScale, weight: .regular)
             cap.accessibilityLabel = shown
             cap.addSubview(label)
         case .space:

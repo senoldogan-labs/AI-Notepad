@@ -49,6 +49,9 @@ targets:
         product: AINotepadCore
       - package: AINotepadCore
         product: AINotepadUI
+      # Heard → written word replacements for voice typing (the same code as the iPhone keyboard's).
+      - package: AINotepadCore
+        product: KeyboardCore
       - package: Sparkle
     info:
       path: App/Info.plist
@@ -124,6 +127,9 @@ targets:
         product: AINotepadCore
       - package: AINotepadCore
         product: AINotepadUI
+      # Heard → written word replacements for voice typing (the same code as the iPhone keyboard's).
+      - package: AINotepadCore
+        product: KeyboardCore
       - package: Sparkle
     info:
       path: App/Hosted/Info.plist

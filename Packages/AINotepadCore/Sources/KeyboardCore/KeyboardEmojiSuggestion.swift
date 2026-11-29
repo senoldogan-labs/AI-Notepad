@@ -416,8 +416,15 @@ private func keyboardEmojiTable(text: String) -> [String: String] {
 
 private let keyboardEmojiTableEnglish: [String: String] = keyboardEmojiTable(text: keyboardEmojiKeywordsEnglish)
 private let keyboardEmojiTableTurkish: [String: String] = keyboardEmojiTable(text: keyboardEmojiKeywordsTurkish)
+private let keyboardEmojiTablesLocalized: [KeyboardLanguage: [String: String]] = keyboardEmojiKeywordsLocalized.mapValues(keyboardEmojiTable(text:))
 
-/// The emoji for a typed word: the language's own table first (Turkish has one), then English, which applies in every
+/// The language's own keyword table: Turkish and the languages of `keyboardEmojiKeywordsLocalized`; nil for English,
+/// which has no table besides the one that applies everywhere.
+private func keyboardEmojiOwnTable(language: KeyboardLanguage) -> [String: String]? {
+    language == .turkish ? keyboardEmojiTableTurkish : keyboardEmojiTablesLocalized[language]
+}
+
+/// The emoji for a typed word: the language's own table first (every language but English has one), then English, which applies in every
 /// language. Whole word only, ignoring case (Turkish rules in Turkish: "AŞK" is "aşk"). Nil when there is none. Pure
 /// function.
 public func keyboardEmojiSuggestion(word: String, language: KeyboardLanguage) -> String? {
@@ -425,7 +432,7 @@ public func keyboardEmojiSuggestion(word: String, language: KeyboardLanguage) ->
         return nil
     }
     let lowered: String = word.lowercased(with: language.casingLocale)
-    if language == .turkish, let emoji = keyboardEmojiTableTurkish[lowered] {
+    if let emoji = keyboardEmojiOwnTable(language: language)?[lowered] {
         return emoji
     }
     return keyboardEmojiTableEnglish[lowered]
@@ -473,15 +480,14 @@ public func keyboardEmojiShortcode(contextBefore: String) -> KeyboardEmojiShortc
 }
 
 /// The emoji whose keyword starts with `query`, best first: a keyword that is exactly the query, then the language's own
-/// keywords (Turkish has a table; English applies in every language), then shorter keywords, then alphabetical. One
+/// keywords (every language but English has a table; English applies in every language), then shorter keywords, then alphabetical. One
 /// entry per emoji, at most `limit`. Ignores case (Turkish rules in Turkish). Pure function.
 public func keyboardEmojiShortcodeMatches(query: String, language: KeyboardLanguage, limit: Int) -> [String] {
     let lowered: String = query.lowercased(with: language.casingLocale)
     guard !lowered.isEmpty else {
         return []
     }
-    let tables: [[String: String]] = language == .turkish
-        ? [keyboardEmojiTableTurkish, keyboardEmojiTableEnglish] : [keyboardEmojiTableEnglish]
+    let tables: [[String: String]] = (keyboardEmojiOwnTable(language: language).map { [$0] } ?? []) + [keyboardEmojiTableEnglish]
     var candidates: [(exact: Bool, group: Int, keyword: String, emoji: String)] = []
     for (group, table) in tables.enumerated() {
         for (keyword, emoji) in table where keyword.hasPrefix(lowered) {

@@ -29,15 +29,67 @@ public func keyboardDictationRoute(sessionIsLive: Bool, sessionMayBeAlive: Bool,
 /// 58 MB of a ~176 MB limit on an iPhone 17 Pro, iOS 27.2). iOS ends a keyboard that passes its limit.
 public let keyboardInPlaceHeadroomBytes: UInt64 = 40 * 1_048_576
 
-/// Whether the keyboard may dictate in place: Full Access (the App Group), Gistsmith allowed the microphone (the
-/// capture runs under the app's permission and cannot ask for it), an installed dictation model for the language
-/// (the keyboard does not download one) and enough memory. `headroomBytes` 0 means iOS does not say (the Simulator).
-/// Pure function.
-public func keyboardInPlaceIsReady(hasFullAccess: Bool, microphoneAllowed: Bool, installedLocale: String?, headroomBytes: UInt64) -> Bool {
-    guard hasFullAccess, microphoneAllowed, installedLocale != nil else {
-        return false
+/// What keeps the keyboard from dictating in place, in the order the user fixes them. Stored in the keyboard's report
+/// (`KeyboardReport.inPlaceBlocker`) so Settings › Keyboard can say what to do.
+public enum KeyboardInPlaceBlocker: String, Sendable, Hashable, Codable, CaseIterable {
+    /// iOS older than 26: the system has no `DictationTranscriber`.
+    case systemTooOld
+    /// Full Access is off: the keyboard cannot reach Gistsmith's shared files.
+    case fullAccessOff
+    /// Gistsmith has no microphone permission (the capture runs under the app's permission).
+    case microphonePermissionMissing
+    /// The dictation model of the language is not installed (the keyboard does not download one).
+    case languageModelMissing
+    /// The keyboard has too little memory left before iOS ends it.
+    case notEnoughMemory
+}
+
+/// The first thing that keeps the keyboard from dictating in place, nil when it may: iOS 26+, Full Access (the App
+/// Group), Gistsmith allowed the microphone (the capture runs under the app's permission and cannot ask for it), an
+/// installed dictation model for the language (the keyboard does not download one) and enough memory. `headroomBytes` 0
+/// means iOS does not say (the Simulator). Pure function.
+public func keyboardInPlaceBlocker(
+    systemSupportsIt: Bool, hasFullAccess: Bool, microphoneAllowed: Bool, installedLocale: String?, headroomBytes: UInt64
+) -> KeyboardInPlaceBlocker? {
+    if !systemSupportsIt {
+        return .systemTooOld
     }
-    return headroomBytes == 0 || headroomBytes >= keyboardInPlaceHeadroomBytes
+    if !hasFullAccess {
+        return .fullAccessOff
+    }
+    if !microphoneAllowed {
+        return .microphonePermissionMissing
+    }
+    if installedLocale == nil {
+        return .languageModelMissing
+    }
+    return headroomBytes == 0 || headroomBytes >= keyboardInPlaceHeadroomBytes ? nil : .notEnoughMemory
+}
+
+/// Whether the keyboard may dictate in place (no blocker on iOS 26+; see `keyboardInPlaceBlocker`). Pure function.
+public func keyboardInPlaceIsReady(hasFullAccess: Bool, microphoneAllowed: Bool, installedLocale: String?, headroomBytes: UInt64) -> Bool {
+    keyboardInPlaceBlocker(
+        systemSupportsIt: true, hasFullAccess: hasFullAccess, microphoneAllowed: microphoneAllowed, installedLocale: installedLocale,
+        headroomBytes: headroomBytes
+    ) == nil
+}
+
+/// The blocker Settings › Keyboard shows: what the keyboard last reported, with the app's own (current) reading of the
+/// microphone permission in front of it. Nil when voice typing is unavailable on this iOS (`voiceTypingAvailable`
+/// false), when the keyboard has not reported yet (not added, or Full Access off: the setup card says so), and when it
+/// can dictate in place. Pure function.
+public func keyboardInPlaceBlockerShown(report: KeyboardReport?, microphoneAllowed: Bool, voiceTypingAvailable: Bool) -> KeyboardInPlaceBlocker? {
+    guard voiceTypingAvailable, let report else {
+        return nil
+    }
+    if report.hasFullAccess == false {
+        return .fullAccessOff
+    }
+    guard microphoneAllowed else {
+        return .microphonePermissionMissing
+    }
+    // Allowed since the keyboard last looked: its stale microphone reason is gone until it reports again.
+    return report.inPlaceBlocker == .microphonePermissionMissing ? nil : report.inPlaceBlocker
 }
 
 /// The installed dictation locale for a language code ("tr", "nb"): the one in the user's region, then the language's

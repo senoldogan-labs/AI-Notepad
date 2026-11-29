@@ -21,6 +21,42 @@ import Testing
         #expect(!keyboardInPlaceIsReady(hasFullAccess: true, microphoneAllowed: true, installedLocale: nil, headroomBytes: enough))
     }
 
+    @Test func blockerNamesTheFirstThingToFix() {
+        let enough: UInt64 = keyboardInPlaceHeadroomBytes
+        func blocker(system: Bool, access: Bool, microphone: Bool, locale: String?, memory: UInt64) -> KeyboardInPlaceBlocker? {
+            keyboardInPlaceBlocker(systemSupportsIt: system, hasFullAccess: access, microphoneAllowed: microphone, installedLocale: locale, headroomBytes: memory)
+        }
+        #expect(blocker(system: true, access: true, microphone: true, locale: "tr_TR", memory: enough) == nil)
+        #expect(blocker(system: false, access: false, microphone: false, locale: nil, memory: 1) == .systemTooOld)
+        #expect(blocker(system: true, access: false, microphone: false, locale: nil, memory: 1) == .fullAccessOff)
+        #expect(blocker(system: true, access: true, microphone: false, locale: nil, memory: 1) == .microphonePermissionMissing)
+        #expect(blocker(system: true, access: true, microphone: true, locale: nil, memory: 1) == .languageModelMissing)
+        #expect(blocker(system: true, access: true, microphone: true, locale: "tr_TR", memory: enough - 1) == .notEnoughMemory)
+        #expect(blocker(system: true, access: true, microphone: true, locale: "tr_TR", memory: 0) == nil)
+    }
+
+    @Test func reportKeepsTheBlockerAndReadsOldReports() throws {
+        let report: KeyboardReport = KeyboardReport(lastSeenAt: Date(timeIntervalSince1970: 0), hasFullAccess: true, touchSamples: 3, inPlaceBlocker: .languageModelMissing)
+        let decoded: KeyboardReport = try JSONDecoder().decode(KeyboardReport.self, from: JSONEncoder().encode(report))
+        #expect(decoded.inPlaceBlocker == .languageModelMissing)
+        let old: Data = Data(#"{"lastSeenAt":0,"hasFullAccess":true}"#.utf8)
+        #expect(try JSONDecoder().decode(KeyboardReport.self, from: old).inPlaceBlocker == nil)
+    }
+
+    @Test func settingsShowsTheReportedBlockerWithTheAppsMicrophoneFirst() {
+        let seen: Date = Date(timeIntervalSince1970: 0)
+        let model: KeyboardReport = KeyboardReport(lastSeenAt: seen, hasFullAccess: true, touchSamples: 0, inPlaceBlocker: .languageModelMissing)
+        #expect(keyboardInPlaceBlockerShown(report: model, microphoneAllowed: true, voiceTypingAvailable: true) == .languageModelMissing)
+        #expect(keyboardInPlaceBlockerShown(report: model, microphoneAllowed: false, voiceTypingAvailable: true) == .microphonePermissionMissing)
+        #expect(keyboardInPlaceBlockerShown(report: KeyboardReport(lastSeenAt: seen, hasFullAccess: false), microphoneAllowed: true, voiceTypingAvailable: true) == .fullAccessOff)
+        #expect(keyboardInPlaceBlockerShown(report: KeyboardReport(lastSeenAt: seen, hasFullAccess: true), microphoneAllowed: true, voiceTypingAvailable: true) == nil)
+        #expect(keyboardInPlaceBlockerShown(report: nil, microphoneAllowed: true, voiceTypingAvailable: true) == nil)
+        #expect(keyboardInPlaceBlockerShown(report: model, microphoneAllowed: true, voiceTypingAvailable: false) == nil)
+        // The keyboard still says the microphone is missing, but the app now has it: nothing stale is shown.
+        let staleMic: KeyboardReport = KeyboardReport(lastSeenAt: seen, hasFullAccess: true, touchSamples: 0, inPlaceBlocker: .microphonePermissionMissing)
+        #expect(keyboardInPlaceBlockerShown(report: staleMic, microphoneAllowed: true, voiceTypingAvailable: true) == nil)
+    }
+
     @Test func localePrefersRegionThenLanguageCountry() {
         let installed: [String] = ["en_GB", "en_US", "tr_TR", "nb-NO"]
         #expect(keyboardDictationLocale(languageCode: "en", installed: installed, regionCode: "GB") == "en_GB")

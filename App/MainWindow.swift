@@ -542,7 +542,9 @@ struct MainWindowView: View {
     private var detail: some View {
         switch router.section {
         case .home:
-            HomePage(model: model, router: router, onStartRecording: onStartRecording, onShowPanel: onShowPanel)
+            HomePage(model: model, router: router, onStartRecording: onStartRecording, onShowPanel: onShowPanel) {
+                await diagnosticsReportText(model: model, updater: updater)
+            }
         case .meetings:
             MeetingsSplit(model: model, router: router, player: player, shortcuts: shortcuts, onStartRecording: onStartRecording)
         case .ask:
@@ -970,6 +972,8 @@ private struct HomePage: View {
     let router: MainWindowRouter
     let onStartRecording: @MainActor () -> Void
     let onShowPanel: @MainActor () -> Void
+    /// The diagnostics text the feedback form can attach (Settings › Diagnostics).
+    let makeDiagnostics: @MainActor () async -> String
     /// "Bir şey sor" çubuğunun taslağı: çubuk teklif şeridi açıkken gizlenir; taslak sayfada yaşar, şerit kapanınca kaybolmaz.
     @State private var askDraft: String = ""
 
@@ -990,6 +994,7 @@ private struct HomePage: View {
                 }
                 HomeTasks(model: model, router: router)
                 RecentMeetingList(model: model, router: router)
+                HomeFeedbackLink(makeDiagnostics: makeDiagnostics)
             }
             .padding(.horizontal, 32)
             .padding(.top, 20)

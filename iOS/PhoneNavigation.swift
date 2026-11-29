@@ -64,6 +64,8 @@ struct PhoneDestination: View {
             PhoneConnectionsScreen()
         case .shareApp:
             PhoneShareAppScreen(account: account)
+        case .feedback:
+            PhoneFeedbackForm(account: account, store: store)
         }
     }
 }

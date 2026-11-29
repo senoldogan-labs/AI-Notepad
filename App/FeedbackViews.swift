@@ -36,6 +36,29 @@ struct FeedbackSettingsRow: View {
     }
 }
 
+/// A small "send feedback" link at the bottom of the home page; it opens the same form as Settings › Help and feedback.
+struct HomeFeedbackLink: View {
+    let makeDiagnostics: @MainActor () async -> String
+    @State private var isOpen: Bool = false
+
+    var body: some View {
+        Button {
+            isOpen = true
+        } label: {
+            Label("Geri bildirim gönder", systemImage: "bubble.left.and.text.bubble.right")
+                .appFont(size: 12, weight: .regular)
+                .foregroundStyle(Theme.muted)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .sheet(isPresented: $isOpen) {
+            FeedbackSheet(makeDiagnostics: makeDiagnostics) { isOpen = false }
+                .frame(width: 520)
+                .modifier(AppSheetChrome())
+        }
+    }
+}
+
 /// Geri bildirim formunda yazılan, henüz gönderilmemiş mesaj ve e-posta. Form kendiliğinden kapansa da (ör. kayıt
 /// başlarken) yeniden açılınca yazılan geri gelir; gönderilince ya da "Vazgeç"le boşalır. Uygulama açık kaldıkça durur
 /// (diske yazılmaz).

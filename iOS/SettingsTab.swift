@@ -1,5 +1,6 @@
 import AINotepadCore
 import AINotepadUI
+import KeyboardCore
 import SwiftUI
 
 /// Ayarlar (ana ekrandaki profil simgesinden; Mac'teki gruplarla aynı sırada): üstte plan kartı (plan durumu, denemede
@@ -501,16 +502,11 @@ private struct PhoneRecordingSettingsList: View {
                 PhoneVoiceSettingsSection(voices: store.voices) {
                     NavigationLink {
                         // Sözlük hesabındır (bkz. `PhoneStore.vocabulary`): aynı iPhone'daki başka hesap görmez.
-                        PhoneTextSettingScreen(
-                            title: "Tanıma sözlüğü",
-                            help: "Doğru yazılması gereken adlar ve terimler; satır başına bir tane, en fazla 30.",
-                            load: { () -> String in store.vocabulary },
-                            save: { (value: String) -> Void in store.setVocabulary(text: value) }
-                        )
+                        PhoneVocabularyScreen(store: store)
                     } label: {
                         LabeledContent {
                             PhoneSecondaryText {
-                                Text("\(customVocabulary(text: store.vocabulary).count) terim")
+                                Text("\(customVocabulary(text: keyboardVocabularyParts(text: store.vocabulary).termsText).count) terim")
                             }
                         } label: {
                             PhoneSettingLabel(icon: "character.book.closed", title: Text("Tanıma sözlüğü"))
@@ -783,45 +779,6 @@ private struct NotificationSettingsSection: View {
         }
         .onChange(of: isOn.wrappedValue) { (_: Bool, enabled: Bool) in
             Task { await notifier.settingChanged(kind: kind, enabled: enabled) }
-        }
-    }
-}
-
-/// Çok satırlı metin ayarı (tanıma sözlüğü, kendi şablonun): üstte kısa açıklama, altında kart içinde düzenleyici; her
-/// değişiklik hemen saklanır (`save`; açılınca `load` okunur).
-private struct PhoneTextSettingScreen: View {
-    let title: LocalizedStringKey
-    let help: LocalizedStringKey
-    let load: @MainActor () -> String
-    let save: @MainActor (String) -> Void
-    @State private var text: String = ""
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(help)
-                .appFont(size: 13, weight: .regular)
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            TextEditor(text: $text)
-                .appFont(size: 16, weight: .regular)
-                .scrollContentBackground(.hidden)
-                .focused($isFocused)
-                .autocorrectionDisabled()
-                .padding(10)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.line))
-        }
-        .padding(20)
-        .background(Theme.background)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            text = load()
-            isFocused = true
-        }
-        .onChange(of: text) { (_: String, value: String) in
-            save(value)
         }
     }
 }
