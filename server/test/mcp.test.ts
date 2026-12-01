@@ -78,6 +78,9 @@ describe("MCP OAuth", () => {
     const unauthenticated: Response = await test.fetch(new Request(`${mcpBase}/mcp`, { method: "POST", body: "{}" }));
     expect(unauthenticated.status).toBe(401);
     expect(unauthenticated.headers.get("www-authenticate")).toContain("resource_metadata");
+    // Search Console reported this 401 as a "not indexed" reason: every answer of the host says noindex.
+    expect(unauthenticated.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(home.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
   it("connects a client end to end (DCR, PKCE, resource) and serves the tools", async () => {

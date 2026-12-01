@@ -181,6 +181,8 @@ const securityHeaders: Readonly<Record<string, string>> = {
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
   "cross-origin-resource-policy": "same-site",
   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  // The API has no pages for search engines: its 401/404 answers must not show up as "not indexed" reasons in Search Console.
+  "x-robots-tag": "noindex, nofollow",
 };
 
 /** Yanıta güvenlik başlıklarını ve (izinli kaynaktan gelen web isteğinde) CORS başlıklarını ekler. */
