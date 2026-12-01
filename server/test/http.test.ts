@@ -18,6 +18,14 @@ describe("sağlık, hata biçimi, güvenlik başlıkları ve CORS", () => {
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
   });
 
+  it("her yanıt, 404 dahil, arama dizinlerinden uzak tutulur (Search Console 404/401 nedenleri)", async () => {
+    const harness: Harness = await defaultHarness();
+    for (const path of ["/", "/v1/health", "/v1/yok"]) {
+      const response: Response = await harness.call(req("GET", path, {}));
+      expect(response.headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
+    }
+  });
+
   it("bilinmeyen uç tek tip hata gövdesi döner", async () => {
     const harness: Harness = await defaultHarness();
     await expectError(await harness.call(req("GET", "/v1/yok", {})), 404, "not_found");

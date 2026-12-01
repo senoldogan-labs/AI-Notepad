@@ -216,6 +216,16 @@ export function mcpProviderOptions(platformOf: (env: McpEnv) => OutboundPlatform
   };
 }
 
+/**
+ * Every answer of this host (the 401 of /mcp included) is kept out of search indexes: the connector URL is printed on
+ * gistsmith.com/mcp, so Google finds it and reports "Unauthorized request (401)" in Search Console.
+ */
+export function withNoindex(response: Response): Response {
+  const headers: Headers = new Headers(response.headers);
+  headers.set("x-robots-tag", "noindex, nofollow");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 /** The Worker: registration policy in front of the provider, then the provider (OAuth endpoints, /mcp, pages). */
 export function createMcpWorker(platformOf: (env: McpEnv) => OutboundPlatform): {
   readonly fetch: (request: Request, env: McpEnv, ctx: ExecutionContext) => Promise<Response>;
@@ -223,25 +233,28 @@ export function createMcpWorker(platformOf: (env: McpEnv) => OutboundPlatform): 
 } {
   const options: OAuthProviderOptions<McpEnv> = mcpProviderOptions(platformOf);
   const provider: OAuthProvider<McpEnv> = new OAuthProvider<McpEnv>(options);
+  async function handle(request: Request, env: McpEnv, ctx: ExecutionContext): Promise<Response> {
+    const url: URL = new URL(request.url);
+    if (url.pathname === "/oauth/register" && request.method === "POST") {
+      let config: McpConfig;
+      try {
+        config = parseMcpConfig(env);
+      } catch (error: unknown) {
+        if (error instanceof McpConfigError) {
+          return configResponse(error);
+        }
+        throw error;
+      }
+      const refusal: Response | null = await registrationRefusal(request, env, config, platformOf(env).now());
+      if (refusal !== null) {
+        return refusal;
+      }
+    }
+    return provider.fetch(request, env, ctx);
+  }
   return {
     async fetch(request: Request, env: McpEnv, ctx: ExecutionContext): Promise<Response> {
-      const url: URL = new URL(request.url);
-      if (url.pathname === "/oauth/register" && request.method === "POST") {
-        let config: McpConfig;
-        try {
-          config = parseMcpConfig(env);
-        } catch (error: unknown) {
-          if (error instanceof McpConfigError) {
-            return configResponse(error);
-          }
-          throw error;
-        }
-        const refusal: Response | null = await registrationRefusal(request, env, config, platformOf(env).now());
-        if (refusal !== null) {
-          return refusal;
-        }
-      }
-      return provider.fetch(request, env, ctx);
+      return withNoindex(await handle(request, env, ctx));
     },
     async scheduled(controller: ScheduledController, env: McpEnv): Promise<void> {
       const oauth: OAuthHelpers = getOAuthApi(options, env);
