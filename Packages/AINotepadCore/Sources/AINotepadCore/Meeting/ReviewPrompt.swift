@@ -3,17 +3,24 @@ import Foundation
 // Değerlendirme isteği: iPhone'da App Store'un kendi değerlendirme penceresi (`AppStore.requestReview`), Mac'te (App
 // Store dışı, notarize edilmiş DMG; Mac App Store değerlendirmesi yok) ana pencerede bir kez görünen, kapatılabilir
 // "Bir arkadaşına öner / Geri bildirim yaz" şeridi. İkisi de aynı olumlu anda sorulur: bu cihazda notu başarıyla
-// yazılan üçüncü (ve sonraki) gerçek toplantıdan hemen sonra; kayıt sürerken, son not hatasının üstüne, başka bir teklif
-// açıkken, aynı sürümde ikinci kez ve yılda üçten fazla sorulmaz (Apple da yılda en çok üç kez gösterir).
+// yazılan ikinci (ve sonraki) gerçek toplantıdan hemen sonra ya da (not uygulama arkadayken bittiyse) uygulama öne
+// gelince; kayıt sürerken, son not hatasının üstüne, başka bir teklif açıkken, son istekten 120 gün geçmeden ve yılda
+// üçten fazla sorulmaz (Apple da yılda en çok üç kez gösterir).
 
-/// İsteğin açılması için bu cihazda notu yazılmış en az gerçek toplantı sayısı.
-public let reviewPromptMinimumNotedMeetings: Int = 3
+/// İsteğin açılması için bu cihazda notu yazılmış en az gerçek toplantı sayısı (kullanıcı notun değerini iki kez görmüş olur).
+public let reviewPromptMinimumNotedMeetings: Int = 2
+
+/// İki istek arasındaki en kısa süre (sn): 120 gün.
+public let reviewPromptMinimumIntervalSec: Double = 120 * 24 * 60 * 60
 
 /// Not yazılamadıktan sonra istek bu kadar süre (sn) sorulmaz: hatanın hemen ardından "beğendin mi?" denmez.
 public let reviewPromptFailureCooldownSec: Double = 24 * 60 * 60
 
 /// Son 365 günde en çok istek sayısı (Apple'ın sınırıyla aynı).
 public let reviewPromptMaxPerYear: Int = 3
+
+/// Kaçırılan anın geçerli kaldığı süre (sn): bundan eski bir not için uygulama öne gelince sorulmaz.
+public let reviewPromptPendingLifetimeSec: Double = 24 * 60 * 60
 
 /// Yıllık sınırın penceresi (sn).
 private let reviewPromptYearSec: Double = 365 * 24 * 60 * 60
@@ -34,8 +41,15 @@ public struct ReviewPromptHistory: Sendable, Equatable, Codable {
     public let promptedAt: [Date]
     /// İsteğin gösterildiği uygulama sürümleri.
     public let promptedVersions: [String]
+    /// Notu yazıldığı anda istek sorulamayan (uygulama arkadaydı ya da başka bir teklif açıktı) toplantının kimliği; uygulama
+    /// öne gelince yalnız bu kaçırılan an için yeniden sorulur. Yoksa nil.
+    public let pendingNoteID: String?
+    /// Kaçırılan anın zamanı (`reviewPromptPendingLifetimeSec` sonra düşer).
+    public let pendingAt: Date?
 
-    public init(notedMeetingIDs: [String], lastFailureAt: Date?, promptedAt: [Date], promptedVersions: [String]) {
+    public init(notedMeetingIDs: [String], lastFailureAt: Date?, promptedAt: [Date], promptedVersions: [String], pendingNoteID: String? = nil, pendingAt: Date? = nil) {
+        self.pendingNoteID = pendingNoteID
+        self.pendingAt = pendingAt
         self.notedMeetingIDs = notedMeetingIDs
         self.lastFailureAt = lastFailureAt
         self.promptedAt = promptedAt
@@ -76,7 +90,7 @@ public enum ReviewPromptSkip: String, Sendable, Equatable {
     case recording
     case inBackground
     case otherPromptVisible
-    case alreadyAskedThisVersion
+    case askedRecently
     case yearlyLimit
 }
 
@@ -114,12 +128,14 @@ public func reviewPromptHistory(afterProcessing record: MeetingRecord, history: 
         let ids: [String] = history.notedMeetingIDs.filter { $0 != record.id } + [record.id]
         return ReviewPromptHistory(
             notedMeetingIDs: Array(ids.suffix(reviewPromptTrackedMeetingLimit)), lastFailureAt: history.lastFailureAt,
-            promptedAt: history.promptedAt, promptedVersions: history.promptedVersions
+            promptedAt: history.promptedAt, promptedVersions: history.promptedVersions,
+            pendingNoteID: history.pendingNoteID, pendingAt: history.pendingAt
         )
     }
     if isFailedNote(record: record) {
         return ReviewPromptHistory(
-            notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: now, promptedAt: history.promptedAt, promptedVersions: history.promptedVersions
+            notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: now, promptedAt: history.promptedAt, promptedVersions: history.promptedVersions,
+            pendingNoteID: history.pendingNoteID, pendingAt: history.pendingAt
         )
     }
     return history
@@ -130,7 +146,7 @@ public func reviewPromptHistory(afterPromptIn version: String, history: ReviewPr
     let recent: [Date] = history.promptedAt.filter { now.timeIntervalSince($0) < reviewPromptYearSec }
     let versions: [String] = history.promptedVersions.contains(version) ? history.promptedVersions : history.promptedVersions + [version]
     return ReviewPromptHistory(
-        notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: history.lastFailureAt, promptedAt: recent + [now], promptedVersions: versions
+        notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: history.lastFailureAt, promptedAt: recent + [now], promptedVersions: versions, pendingNoteID: nil, pendingAt: nil
     )
 }
 
@@ -158,8 +174,8 @@ public func reviewPromptDecision(record: MeetingRecord, history: ReviewPromptHis
     if context.isOtherPromptVisible {
         return .skip(.otherPromptVisible)
     }
-    if history.promptedVersions.contains(context.appVersion) {
-        return .skip(.alreadyAskedThisVersion)
+    if let last = history.promptedAt.max(), context.now.timeIntervalSince(last) < reviewPromptMinimumIntervalSec {
+        return .skip(.askedRecently)
     }
     let lastYear: Int = history.promptedAt.filter { context.now.timeIntervalSince($0) < reviewPromptYearSec }.count
     if lastYear >= reviewPromptMaxPerYear {
@@ -179,10 +195,46 @@ public struct ReviewPromptStep: Sendable, Equatable {
 public func reviewPromptStep(finished: [MeetingRecord], history: ReviewPromptHistory, context: ReviewPromptContext) -> ReviewPromptStep {
     finished.reduce(ReviewPromptStep(history: history, shouldRequest: false)) { (step: ReviewPromptStep, record: MeetingRecord) -> ReviewPromptStep in
         let updated: ReviewPromptHistory = reviewPromptHistory(afterProcessing: record, history: step.history, now: context.now)
-        guard !step.shouldRequest, reviewPromptDecision(record: record, history: updated, context: context) == .request else {
-            return ReviewPromptStep(history: updated, shouldRequest: step.shouldRequest)
+        let decision: ReviewPromptDecision = reviewPromptDecision(record: record, history: updated, context: context)
+        guard !step.shouldRequest, decision == .request else {
+            // Not yazıldı ama uygulama arkadaydı ya da başka bir teklif açıktı: kaçırılan an, öne gelince sorulmak üzere işaretlenir.
+            let missed: Bool = decision == .skip(.inBackground) || decision == .skip(.otherPromptVisible)
+            return ReviewPromptStep(history: missed && !step.shouldRequest ? reviewPromptHistory(markingMissed: record.id, history: updated, now: context.now) : updated, shouldRequest: step.shouldRequest)
         }
         return ReviewPromptStep(history: reviewPromptHistory(afterPromptIn: context.appVersion, history: updated, now: context.now), shouldRequest: true)
+    }
+}
+
+/// Kaçırılan an geçmişe işlenir (en yeni kaçırılan an eskisinin yerini alır). Saf fonksiyondur.
+public func reviewPromptHistory(markingMissed id: String, history: ReviewPromptHistory, now: Date) -> ReviewPromptHistory {
+    ReviewPromptHistory(
+        notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: history.lastFailureAt, promptedAt: history.promptedAt,
+        promptedVersions: history.promptedVersions, pendingNoteID: id, pendingAt: now
+    )
+}
+
+/// Uygulama öne geldi: not uygulama arkadayken ya da başka bir teklifin altında bittiyse istek o an sorulamamıştı ve
+/// geçişi bir daha gelmez; yalnız geçmişte kaçırılan an işaretliyse (24 saat içinde) o toplantı için karar yeniden
+/// verilir. İşaret yoksa ya da eskidiyse hiçbir şey sorulmaz (eskiyen işaret temizlenir); istek sorulunca işaret düşer.
+/// Saf fonksiyondur.
+public func reviewPromptForegroundStep(records: [MeetingRecord], history: ReviewPromptHistory, context: ReviewPromptContext) -> ReviewPromptStep {
+    guard let id = history.pendingNoteID, let at = history.pendingAt else {
+        return ReviewPromptStep(history: history, shouldRequest: false)
+    }
+    let cleared: ReviewPromptHistory = ReviewPromptHistory(
+        notedMeetingIDs: history.notedMeetingIDs, lastFailureAt: history.lastFailureAt, promptedAt: history.promptedAt,
+        promptedVersions: history.promptedVersions
+    )
+    guard context.now.timeIntervalSince(at) < reviewPromptPendingLifetimeSec, let record = records.first(where: { $0.id == id }) else {
+        return ReviewPromptStep(history: cleared, shouldRequest: false)
+    }
+    switch reviewPromptDecision(record: record, history: history, context: context) {
+    case .request:
+        return ReviewPromptStep(history: reviewPromptHistory(afterPromptIn: context.appVersion, history: history, now: context.now), shouldRequest: true)
+    case .skip(.recording), .skip(.inBackground), .skip(.otherPromptVisible):
+        return ReviewPromptStep(history: history, shouldRequest: false)
+    case .skip:
+        return ReviewPromptStep(history: cleared, shouldRequest: false)
     }
 }
 

@@ -191,7 +191,7 @@ Gistsmith: AI Meeting Notes
 ### Subtitle
 
 ```text
-Record, transcribe & summarize
+Notes, tasks, live translation
 ```
 
 ### Promotional Text
@@ -203,7 +203,7 @@ Put your iPhone on the table. When the meeting ends, your note is ready: summary
 ### Keywords
 
 ```text
-transcription,recorder,voice,memo,minute,summary,notetaker,lecture,interview,audio,speech,text,task
+transcription,transcript,summary,recorder,dictation,interview,lecture,text,translate,typing,minutes
 ```
 
 ### Description

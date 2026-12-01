@@ -1453,7 +1453,7 @@ struct RootView: View {
         // Ses ya da video içe aktarma (kitaplık ve kayıt düğmesinin menüsü), telefon görüşmesi rehberi ve deneysel görüşme
         // kaydı. Ortam nesnelerinden ÖNCE gelmeli (bkz. aşağıdaki `.environment`).
         .modifier(PhoneImportHost(recorder: recorder, state: imports))
-        // Notu yazılan üçüncü toplantıdan sonra App Store değerlendirmesi (toplantı listesinden izlenir).
+        // Notu yazılan ikinci toplantıdan sonra App Store değerlendirmesi (toplantı listesinden izlenir; not arkadayken bittiyse öne gelince).
         .modifier(PhoneReviewPrompt(store: store, recorder: recorder, account: account, onboardingCompleted: onboardingCompleted))
         // Tam ekran sunum tektir (iki ayrı `fullScreenCover` aynı anda sunulamaz): önce ilk açılış karşılaması, bitince
         // abonelik ekranı ("Abone ol" — Hesap, kayıt kartı —, deneme bitince bir kez ve sunucu aboneliği isteyince;
