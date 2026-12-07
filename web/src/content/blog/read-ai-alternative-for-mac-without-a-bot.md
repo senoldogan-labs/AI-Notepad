@@ -25,7 +25,7 @@ Let's start with what Read does that Gistsmith doesn't:
 - **A free plan.** Read's free plan lists 5 meeting transcripts a month, summaries, search and a personalized meeting coach, with meetings up to 1 hour.
 - **More platforms.** Read has apps for Windows, macOS, Android and iOS. Gistsmith is Mac and iPhone, plus an Apple Watch app for your iPhone recordings and tasks.
 - **A bot when you want one.** Some people like a note-taker that joins calls for them. Read offers that as well as its desktop app. Gistsmith has no bot at all.
-- **Teams and integrations.** Read has per-user Pro, Enterprise and Enterprise+ plans. Pro lists premium integrations (Notion, Salesforce, HubSpot, Jira, Confluence, Zapier, webhooks), and Enterprise+ adds HIPAA compliance, SAML and SCIM. Gistsmith has one personal plan and no shared team workspace.
+- **Teams and integrations.** Read has per-user Pro, Enterprise and Enterprise+ plans. Pro lists premium integrations (Notion, Salesforce, HubSpot, Jira, Confluence, Zapier, webhooks), and Enterprise+ adds HIPAA compliance, SAML and SCIM. Gistsmith is built for one person and has no shared team workspace.
 - **Meeting coaching and playback.** Read lists speaker coaching metrics such as talking speed and filler words, and audio and video playback on its Enterprise plans. Gistsmith doesn't do either.
 
 If any of those is a must for you, Read is likely the better pick, and that's fine.
@@ -44,7 +44,7 @@ When the call ends, the Gistsmith note starts with the tasks that are yours, wit
 
 ### One price for Mac and iPhone
 
-Read Pro is $15 per user a month billed annually, or $19.75 billed monthly; Enterprise is $22.50 billed annually, or $29.75 billed monthly. Gistsmith has one plan, Gistsmith Personal: $5.99 a month or $49 a year, taxes included, and one subscription covers the Mac and iPhone apps. It includes up to 10 meeting hours a month and up to 4 hours per meeting. The first 3 meetings or 7 days are free, with no card.
+Read Pro is $15 per user a month billed annually, or $19.75 billed monthly; Enterprise is $22.50 billed annually, or $29.75 billed monthly. Gistsmith Personal, the plan on gistsmith.com, is $5.99 a month or $49 a year, taxes included, and one subscription covers the Mac and iPhone apps. It includes up to 10 meeting hours a month and up to 4 hours per meeting. The first 3 meetings or 7 days are free, with no card.
 
 ### Two different free options
 
@@ -66,7 +66,7 @@ Some things you'll find in either app:
 
 **Pick Read if** your team wants shared workspaces and admin controls, you also use Windows or Android, your notes need to reach a CRM or other tools through its integrations, you want meeting coaching or video playback, or you want a free plan.
 
-**Pick Gistsmith if** you work on a Mac with Apple silicon and never want a bot in the call, your meetings are in more than one language and you want to read along in yours, you want each note to start with your own tasks, and you'd rather pay one simple price for Mac and iPhone.
+**Pick Gistsmith if** you work on a Mac with Apple silicon and never want a bot in the call, your meetings are in more than one language and you want to read along in yours, you want each note to start with your own tasks, and you'd rather pay a simple price that covers both Mac and iPhone.
 
 The honest way to decide is to try both on a real meeting. Gistsmith runs on Macs with Apple silicon and macOS 15 or later, and on iPhone with iOS 18 or later. [The comparison page](/compare) puts Gistsmith next to Granola, Otter and Poffle. If you're also looking at the others, we wrote [a Granola alternative for Mac](/blog/granola-alternative-for-mac-without-a-bot), [an Otter.ai alternative for Mac](/blog/otter-alternative-for-mac-without-a-bot) and [a Fireflies.ai alternative for Mac](/blog/fireflies-alternative-for-mac-without-a-bot) too.
 
