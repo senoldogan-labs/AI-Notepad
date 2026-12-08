@@ -49,7 +49,7 @@ After the trial you can keep using Gistsmith on the Free plan, with transcripts 
 
 ### Meetings in the room
 
-Gistsmith's iPhone app records [in-person meetings](/blog/record-in-person-meeting) with a live transcript and translation, and you can import an audio or video file too. Online meetings are recorded on the Mac, and there's an Apple Watch app to pause or finish an iPhone recording and tick off your tasks.
+Gistsmith's iPhone app records [in-person meetings](/blog/record-in-person-meeting) with a live transcript and translation, and you can import an audio or video file too. Online meetings are recorded on the Mac, and there's an Apple Watch app (it needs an iPhone with iOS 26 or later) to pause or finish an iPhone recording and tick off your tasks.
 
 ## What both do
 
