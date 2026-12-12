@@ -19,7 +19,7 @@
     "@astrojs/markdown-satteri": "0.4.6",
     "@types/hast": "3.0.5",
     "@types/node": "26.6.6",
-    "astro": "7.4.4",
+    "astro": "7.4.7",
     "fontkitten": "1.0.3",
     "marked": "18.1.2",
     "playwright-core": "1.64.1",
