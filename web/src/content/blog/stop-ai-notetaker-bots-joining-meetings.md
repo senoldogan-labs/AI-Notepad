@@ -1,6 +1,6 @@
 ---
-title: How to stop AI note-taker bots from joining your meetings
-description: Otter, Fireflies or Read.ai keep turning up in your calls? How to remove them in Zoom, Teams and Google Meet, stop them for good, and still get notes.
+title: How to remove AI notetaker bots from Google Meet, Teams and Zoom
+description: How to remove Otter, Fireflies or Read.ai from a call, turn off auto-join, and keep notetaker bots out of future Google Meet, Teams and Zoom meetings.
 author: Senol Dogan
 published: 2026-11-04
 draft: false
